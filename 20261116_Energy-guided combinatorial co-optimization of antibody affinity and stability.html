@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LAffAb論文の日本語ビジュアル精読ノート。抗体親和性と安定性の構造・エネルギーベース共最適化を解説。">
+  <title>LAffAb | 抗体親和性と安定性の共最適化</title>
+  <style>
+    :root {
+      --ink:#172626; --muted:#5a6d6b; --paper:#f7f9f7; --card:#ffffff;
+      --teal:#0b766e; --teal2:#42aaa0; --pale:#e5f3f0; --navy:#24475b;
+      --gold:#c88b2c; --red:#b0473f; --line:#d7e0dd; --good:#1c8067;
+      --shadow:0 10px 30px rgba(24,54,52,.08);
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;overflow-x:hidden;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.72}
+    a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:3px} a:hover{color:#084f4a}
+    .wrap{width:min(1180px,calc(100% - 40px));margin:auto}.hero{background:linear-gradient(135deg,#102d31 0%,#174f52 58%,#266d68 100%);color:white;padding:72px 0 58px;border-bottom:6px solid var(--gold)}
+    .eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;color:#b9ded8;font-weight:700}.hero h1{overflow-wrap:anywhere;font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.15rem,5vw,4.25rem);line-height:1.07;max-width:980px;margin:.35rem 0 1.2rem}.hero .lead{font-size:1.12rem;max-width:850px;color:#e4f0ee}.badges{display:flex;gap:9px;flex-wrap:wrap;margin:24px 0}.badge{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.09);padding:6px 11px;border-radius:999px;font-size:.85rem}.hero-links{display:flex;gap:12px;flex-wrap:wrap}.btn{display:inline-block;padding:10px 15px;border-radius:8px;background:white;color:#164b4a;font-weight:700;text-decoration:none}.btn.alt{background:transparent;color:white;border:1px solid rgba(255,255,255,.45)}
+    .layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:30px;align-items:start;padding:36px 0 80px}.toc{position:sticky;top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}.toc strong{display:block;margin-bottom:9px}.toc a{display:block;padding:6px 8px;color:#38514e;text-decoration:none;border-left:2px solid transparent;font-size:.9rem}.toc a:hover{background:var(--pale);border-left-color:var(--teal)}
+    main{min-width:0}section{scroll-margin-top:24px;margin:0 0 30px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(22px,4vw,42px);box-shadow:var(--shadow)}h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.55rem,3vw,2.2rem);line-height:1.2;margin:0 0 20px;color:#183c40}h3{font-size:1.12rem;margin:26px 0 9px;color:var(--navy)}p{margin:.65rem 0}.kicker{color:var(--teal);font-weight:800;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}.note{border-left:5px solid var(--gold);background:#fff8ea;padding:14px 17px;border-radius:0 10px 10px 0}.warning{border-left-color:var(--red);background:#fff1ef}.small{font-size:.88rem;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:#fbfdfc;border:1px solid var(--line);border-radius:13px;padding:18px}.card h3{margin:0 0 6px}.metric{font-size:2rem;line-height:1;color:var(--teal);font-weight:800;font-variant-numeric:tabular-nums}.metric small{font-size:.9rem;color:var(--muted);font-weight:600}.keypoints .card{border-top:4px solid var(--teal2)}
+    .flow{display:grid;grid-template-columns:repeat(6,minmax(120px,1fr));gap:10px;overflow-x:auto;padding:4px 2px 12px}.step{position:relative;min-width:130px;background:var(--pale);border:1px solid #bee0da;border-radius:12px;padding:15px}.step b{display:block;color:var(--teal);margin-bottom:5px}.step:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:42%;z-index:2;color:var(--gold);font-size:1.35rem;font-weight:900}.flow-note{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.flow-note .card:first-child{border-left:4px solid var(--teal)}.flow-note .card:last-child{border-left:4px solid var(--gold)}
+    .pipeline{margin-top:26px;padding:18px;border:1px dashed #8bbeb8;border-radius:12px;background:#f4faf8}.io{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.io span{padding:8px 12px;background:white;border:1px solid var(--line);border-radius:8px}.io .arrow{border:0;background:transparent;color:var(--gold);font-size:1.3rem;font-weight:800}
+    .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#eaf4f2;color:#244743;font-size:.88rem}tr:last-child td{border-bottom:0}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.good{color:var(--good);font-weight:750}.bad{color:var(--red);font-weight:750}
+    .campaign{display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:center;border-bottom:1px solid var(--line);padding:20px 0}.campaign:last-child{border-bottom:0}.campaign .tag{height:92px;width:92px;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--pale);border:3px solid var(--teal2);font-weight:800;color:#205754}.campaign.fail .tag{background:#fff1ef;border-color:#d88780;color:#87352f}
+    .bars{display:grid;gap:12px;margin-top:18px}.bar-row{display:grid;grid-template-columns:115px minmax(160px,1fr) 100px;align-items:center;gap:10px}.track{height:24px;background:#eef2f1;border-radius:6px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--teal2));border-radius:6px;min-width:4px}.fill.parent{background:#9aa9a6}.bar-value{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}.axis{display:grid;grid-template-columns:115px 1fr 100px;gap:10px;color:var(--muted);font-size:.8rem}.axis span:nth-child(2){display:flex;justify-content:space-between}
+    .funnel{display:grid;gap:8px;max-width:660px;margin:20px auto}.funnel div{margin:auto;text-align:center;padding:10px 12px;background:var(--pale);border:1px solid #b7ddd7;border-radius:8px;font-weight:750}.funnel div:nth-child(1){width:100%}.funnel div:nth-child(2){width:78%}.funnel div:nth-child(3){width:62%}.funnel div:nth-child(4){width:46%}.funnel div:nth-child(5){width:30%;background:#d8eee9;border-color:var(--teal)}
+    .figure-card{border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0;background:#fcfdfd}.figure-card header{display:flex;gap:12px;align-items:baseline}.fig-no{color:white;background:var(--navy);border-radius:7px;padding:3px 9px;font-weight:800}.caption{font-size:.87rem;color:var(--muted);border-top:1px solid var(--line);margin-top:14px;padding-top:10px}.tradeoffs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.trade{padding:16px;border-radius:12px;background:#f2f8f7;border-left:5px solid var(--teal)}.trade.cost{background:#fff4f1;border-left-color:var(--red)}
+    .codegrid{display:grid;grid-template-columns:170px 1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.codegrid dt,.codegrid dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--line)}.codegrid dt{font-weight:750;background:#eef5f3}.codegrid dd{background:white}.codegrid dt:last-of-type,.codegrid dd:last-of-type{border-bottom:0}
+    ul{padding-left:1.3rem}li{margin:.38rem 0}.sources{font-size:.9rem}.sources li{overflow-wrap:anywhere}.footer{text-align:center;color:var(--muted);padding:0 20px 45px}
+    @media(max-width:900px){.layout{grid-template-columns:1fr}.toc{position:static}.toc nav{columns:2}.grid.four{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:620px){.wrap{width:min(calc(100% - 22px),1180px)}.hero{padding:45px 0}.hero h1{font-size:2.08rem}.hero .lead{font-size:1rem}.layout{padding-top:20px}.toc nav{columns:1}.grid,.grid.four,.flow-note,.tradeoffs{grid-template-columns:1fr}.campaign{grid-template-columns:78px minmax(0,1fr);gap:12px}.campaign .tag{width:68px;height:68px;font-size:.8rem}.bar-row{grid-template-columns:82px minmax(0,1fr) 70px;font-size:.84rem}.axis{grid-template-columns:82px minmax(0,1fr) 70px}.codegrid{grid-template-columns:1fr}.codegrid dt{border-bottom:0;padding-bottom:3px}.codegrid dd{padding-top:3px}.funnel div:nth-child(n){width:100%}section{border-radius:12px;padding:20px 16px}}
+    @media print{body{background:white;font-size:10pt}.hero{padding:28px 0;background:#173f42!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hero h1{font-size:27pt}.layout{display:block;padding:18px 0}.toc{display:none}section{box-shadow:none;border-color:#cbd3d1;break-inside:auto;margin-bottom:14px;padding:22px}#evaluation{break-before:page}.card,.figure-card,.campaign,.trade,.table-wrap,.bars,.funnel{break-inside:avoid}.grid.four{grid-template-columns:repeat(4,1fr)}a{color:#145f5a;text-decoration:none}a[href^="http"]::after{content:""}.footer{padding-bottom:0}.hero-links{display:none}}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="eyebrow">AI × Antibody paper research · 2026-11-16</div>
+      <h1>Energy-guided combinatorial co-optimization of antibody affinity and stability</h1>
+      <p class="lead">LAffAbは「高親和性ならよい」から一歩進み、CDRの構造を壊さない局所配列空間を先に定義する。多点変異を一回で組み合わせ、親和性・安定性・選択性・developabilityを同時に扱った実験検証研究。</p>
+      <div class="badges"><span class="badge">Nature Communications 2026</span><span class="badge">構造・エネルギーベース設計</span><span class="badge">Wet-lab検証</span><span class="badge">読む優先度 High</span><span class="badge">CC BY-NC-ND 4.0</span></div>
+      <div class="hero-links"><a class="btn" href="https://doi.org/10.1038/s41467-026-78946-3">論文を開く</a><a class="btn alt" href="20261116_Energy-guided%20combinatorial%20co-optimization%20of%20antibody%20affinity%20and%20stability.md">Markdown版</a><a class="btn alt" href="https://github.com/Fleishman-Lab/LAffAb_public">公式コード</a></div>
+    </div>
+  </header>
+
+  <div class="wrap layout">
+    <aside class="toc" aria-label="目次"><strong>目次</strong><nav>
+      <a href="#takeaways">この論文の要点</a><a href="#problem">背景と問題</a><a href="#method">提案手法</a><a href="#evaluation">評価設計</a><a href="#results">主要結果</a><a href="#figures">重要Figure</a><a href="#meaning">創薬への意味</a><a href="#limits">限界</a><a href="#code">Code / Data</a><a href="#knowledge">前提知識</a><a href="#selection">選定理由</a><a href="#sources">検索ログ・出典</a>
+    </nav></aside>
+
+    <main>
+      <section id="takeaways">
+        <div class="kicker">Takeaways</div><h2>この論文の要点</h2>
+        <div class="grid four keypoints">
+          <div class="card"><div class="metric">18<span class="small"> / 59位置</span></div><h3>変えてよい場所を先に決める</h3><p>energy、水素結合、自然頻度でCDRを絞り、界面から遠い構造支持残基も候補にする。</p></div>
+          <div class="card"><div class="metric">6,912</div><h3>一回で多点変異library</h3><p>D44.1で4–8変異の多様な設計を選抜。高変異数でも成功率が落ちなかった。</p></div>
+          <div class="card"><div class="metric">45.5 <small>pM</small></div><h3>親和性と安定性を同時改善</h3><p>D44.1親1.31 nMから約29倍。Tm1も64.64→71.52 °Cへ上昇した。</p></div>
+          <div class="card"><div class="metric">12 / 12</div><h3>失敗例も重要</h3><p>Cetuximabは全設計が親和性低下。ordered waterを無視した限界が明確になった。</p></div>
+        </div>
+        <p class="note"><strong>読み違え防止:</strong> 主役はRosettaの構造・energy計算であり、汎用深層生成モデルではない。EpiNNetはD44.1 libraryの計算結果を近似する小型MLPで、6G08/Urelumabの設計には使われていない。</p>
+      </section>
+
+      <section id="problem">
+        <div class="kicker">Why this matters</div><h2>親和性を上げるほど薬らしさを失うことがある</h2>
+        <div class="grid">
+          <div class="card"><h3>従来の反復型affinity maturation</h3><p>単点変異を作り、測り、良い変異を組み合わせる。強力だが時間がかかり、組み合わせ時の負のepistasisを事前に読みにくい。</p></div>
+          <div class="card"><h3>抗体CDRの難しさ</h3><p>CDRは規則的な二次構造を持たず、抗原との接触だけでなく、CDR間・frameworkとの内部相互作用で結合可能な形を保つ。</p></div>
+          <div class="card"><h3>最適化対象は複数</h3><p>低KDに加えて、発現、Tm、monomer率、凝集耐性、自己会合、非特異結合、オフターゲット選択性が必要。</p></div>
+          <div class="card"><h3>公開データだけでは不足</h3><p>汎用affinity predictorを学習する公開測定量は限られる。LAffAbは学習データを大量に要求せず、各構造の局所制約を直接使う。</p></div>
+        </div>
+      </section>
+
+      <section id="method">
+        <div class="kicker">Method</div><h2>LAffAb: 変異の「安全域」を作ってから組み合わせる</h2>
+        <div class="flow" aria-label="LAffAbの6段階フロー">
+          <div class="step"><b>1. Bound structure</b>抗体–抗原共結晶をrelax。15回中最低energyを採用。</div>
+          <div class="step"><b>2. Ala scan</b>変異で全体energyが悪化するCDR位置を固定。</div>
+          <div class="step"><b>3. H-bond保護</b>埋もれた極性相互作用を担う位置を固定。</div>
+          <div class="step"><b>4. 自然頻度</b>H3以外はPSSM、H3は位置別頻度で稀な置換を除外。</div>
+          <div class="step"><b>5. Rosetta scan</b>単点変異をmodelingし、高energy・骨格変形を除外。</div>
+          <div class="step"><b>6. Combination</b>CDR内で列挙し、packingと拘束付き最小化でrank。</div>
+        </div>
+        <p class="caption">原論文Figure 1を参考にした独自の要約図（原図の転載ではない）。原図の配色・配置は用いていない。</p>
+        <div class="flow-note">
+          <div class="card"><h3>構造支持変異も設計対象</h3><p>D44.1で最終的に設計可能な18位置のうち、抗原5 Å以内は3位置だけ。多くはCDR周辺のloop構造を支える位置だった。</p></div>
+          <div class="card"><h3>完全自動ではない</h3><p>一部変異は目視で追加された。正確なbound structure、PSSM作成、Rosetta環境、設計判断が必要である。</p></div>
+        </div>
+        <div class="pipeline"><div class="io"><span>入力: co-crystal PDB</span><span class="arrow">→</span><span>Rosetta energy + 進化制約</span><span class="arrow">→</span><span>低energy多点変異</span><span class="arrow">→</span><span>wet-labでaffinity / developability評価</span></div></div>
+        <h3>EpiNNetの位置づけ</h3>
+        <p>D44.1では、CDRごとの計算配列をone-hot化し、「親より低energyか」を一層MLPで20,000 iteration学習した。変異の採用順位を圧縮するsurrogateで、抗原結合親和性を汎用予測するモデルではない。6G08とUrelumabの設計にはEpiNNetを使用せず、Urelumabでは実験後の変異寄与解析にregressorを使った。</p>
+      </section>
+
+      <section id="evaluation">
+        <div class="kicker">Evaluation design</div><h2>3つの成功目的と1つの失敗例</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>抗体系</th><th>設計目的</th><th>規模</th><th>主要評価</th><th>評価上の注意</th></tr></thead>
+          <tbody>
+            <tr><td><strong>D44.1–HEWL</strong><br>PDB 1MLC</td><td>多点変異libraryとepistasis</td><td>6,912 variants<br>4 IgG精製</td><td>phage enrichment、KD、Tm、発現、mutual information</td><td>一般化testではなく、局所空間の設計原理を検証</td></tr>
+            <tr><td><strong>6G08–FcγRIIb</strong><br>PDB 5OCC</td><td>affinity向上＋FcγRIIa選択性</td><td>10設計</td><td>SPR、PBMC B cell、CHO-FcγRIIa、developability</td><td>主要KDは単一測定</td></tr>
+            <tr><td><strong>Urelumab–4-1BB</strong><br>PDB 6MHR</td><td>affinity維持＋物性改善</td><td>38 low-energy<br>14 high-energy対照</td><td>KD、Tm、自己会合、非特異結合、加速安定性</td><td>独立無作為test setではない</td></tr>
+            <tr><td><strong>Cetuximab–EGFR</strong><br>PDB 6ARU / 1YY9</td><td>追加適用</td><td>12設計</td><td>binding affinity</td><td class="bad">12/12低下。水network未表現</td></tr>
+          </tbody>
+        </table></div>
+        <p class="small">古典的なtrain/validation/test分割はない。対象ごとに構造計算し、実験で検証するcampaign型の評価である。</p>
+      </section>
+
+      <section id="results">
+        <div class="kicker">Results</div><h2>主要結果</h2>
+        <div class="campaign"><div class="tag">D44.1<br>HEWL</div><div><h3>多様な高変異設計が残り、affinity・Tm・発現が同時改善</h3><p>22 colonyから19 unique designs。親は選抜round 3で消失し、選抜配列は4–8変異。4 round後もlibraryの約30%が観測され、変異数が多いほど失敗する傾向はなかった。</p></div></div>
+        <div class="bars" aria-label="D44.1と設計抗体のKD比較。短いほど良い">
+          <h3>D44.1 campaignのKD（短いほど良い）</h3>
+          <div class="bar-row"><strong>D44.1</strong><div class="track"><div class="fill parent" style="width:100%"></div></div><div class="bar-value">1.31 nM</div></div>
+          <div class="bar-row"><strong>Des1</strong><div class="track"><div class="fill" style="width:30.2%"></div></div><div class="bar-value">396 pM</div></div>
+          <div class="bar-row"><strong>Des2</strong><div class="track"><div class="fill" style="width:3.5%"></div></div><div class="bar-value">45.5 pM</div></div>
+          <div class="bar-row"><strong>Des3</strong><div class="track"><div class="fill" style="width:11.1%"></div></div><div class="bar-value">145.5 pM</div></div>
+          <div class="bar-row"><strong>Des4</strong><div class="track"><div class="fill" style="width:23%"></div></div><div class="bar-value">301 pM</div></div>
+          <div class="axis"><span></span><span><i>0</i><i>親KD = 1.31 nM</i></span><span></span></div>
+        </div>
+        <div class="grid" style="margin-top:18px"><div class="card"><div class="metric">64.64→71.52 <small>°C</small></div><h3>Des2 Tm1</h3><p>最良affinity designでも熱安定性は低下せず、約6.9 °C上昇。</p></div><div class="card"><div class="metric">0.0576→0.234 <small>mg/mL</small></div><h3>最大発現改善</h3><p>Des3は親の約4.1倍。4設計すべてが親を上回った。</p></div></div>
+
+        <div class="campaign"><div class="tag">6G08<br>FcγRIIb</div><div><h3>近縁off-targetへの選択性を保ち、10設計から2つの強い解</h3><p>10設計中8つが標的へ結合。Des4/Des8は親26.06 nMから1.80/0.81 nMへ改善し、PBMC B cellへの結合も増強した。FcγRIIa過剰発現CHOへの結合は1 μg/mLで弱かった。</p></div></div>
+        <div class="grid"><div class="card"><div class="metric">32×</div><h3>Des8 affinity gain</h3><p>26.06 nM → 0.81 nM。Des4とは4変異異なる別解。</p></div><div class="card"><div class="metric">92→96 <small>%</small></div><h3>SEC monomer</h3><p>Des8はmonomer率を維持・改善。発現0.690 mg/mL、Tm1 69.38 °C。</p></div></div>
+
+        <div class="campaign"><div class="tag">Urelumab<br>4-1BB</div><div><h3>高親和性leadのdevelopability rescue</h3><p>pI 5.89で自己会合が課題のUrelumabに対し、affinityを維持する多様な物性改善解を選んだ。</p></div></div>
+        <div class="funnel" aria-label="Urelumabの候補絞り込み"><div>38 low-energy designs</div><div>36: Tm改善</div><div>24: 親の2倍以内のKD</div><div>17: 全developability assay通過</div><div>6: KD維持＋全試験通過</div></div>
+        <p class="caption">原論文Figure 5と本文の報告値を用いた独自funnel（原図の転載ではない）。集合は単純な完全包含を意図した図ではなく、主要な通過数をまとめたもの。</p>
+        <div class="tradeoffs"><div class="trade"><strong>H100B Asp→Tyr</strong><p>安定性・developabilityを改善し、affinityを維持。</p></div><div class="trade cost"><strong>H100B Asp→Asn</strong><p>物性は改善するがaffinityを犠牲にした。</p></div><div class="trade"><strong>H30 Ser→Lys</strong><p>aggregation resistanceを改善し、affinityを維持。</p></div><div class="trade cost"><strong>同じH30 Lysの代償</strong><p>自己会合・非特異結合を悪化。ただし他変異が補償可能。</p></div></div>
+
+        <div class="campaign fail"><div class="tag">Cetuximab<br>EGFR</div><div><h3>12設計すべてが親和性低下</h3><p>設計構造6ARUではCDR H3周辺のordered waterが見えず、高解像度1YY9では水媒介networkが明確だった。明示的水を扱わないenergy計算が局所相互作用を破壊した可能性が高い。</p></div></div>
+      </section>
+
+      <section id="figures">
+        <div class="kicker">Figures to read</div><h2>重要Figureの読み方</h2>
+        <article class="figure-card"><header><span class="fig-no">Fig. 1</span><h3>Mutation tolerance mapping</h3></header><p>最終の「18 mutable」だけでなく、どの保護規則で41位置を固定したかを見る。抗原接触位置を大量に変えるのではなく、CDR骨格を壊さない周辺空間を選ぶことが手法の本体。</p><p class="caption">HTML内の6段階flowは原論文Figure 1の事実関係を再構成した独自図。原図非転載。ライセンス: CC BY-NC-ND 4.0。<a href="https://www.nature.com/articles/s41467-026-78946-3">出典</a></p></article>
+        <article class="figure-card"><header><span class="fig-no">Fig. 2</span><h3>D44.1 libraryが単一解へ収束しない</h3></header><p>Panel EのKD改善だけでなく、F–Iを読む。round後もlibraryの多くが残り、変異数が多い配列の残存率が落ちず、位置間相関も小さい。LAffAbの主張はbest designよりも「多点変異の安全な組合せ空間」にある。</p><p class="caption">上のKD barは公式Source Dataの平均値で独自作図。原図非転載。<a href="https://www.nature.com/articles/s41467-026-78946-3">出典</a></p></article>
+        <article class="figure-card"><header><span class="fig-no">Figs. 4–5</span><h3>標的ごとに目的関数が変わる</h3></header><p>6G08はaffinity向上とoff-target回避、Urelumabはaffinity維持と物性救済。単一scoreの最大化ではなく、標的・開発段階に応じた許容領域を選ぶ設計になっている。</p><p class="caption">campaign cards、funnel、trade-off boxesは本文とSource Dataを基にした独自要約図。原図非転載。<a href="https://www.nature.com/articles/s41467-026-78946-3">出典</a></p></article>
+      </section>
+
+      <section id="meaning">
+        <div class="kicker">Implications</div><h2>抗体研究・創薬への意味</h2>
+        <div class="grid">
+          <div class="card"><h3>接触残基以外がaffinityを支える</h3><p>CDR loopを結合可能な形へ固定する周辺変異は、抗原に直接触れなくても親和性を上げうる。interface-only最適化の盲点を示す。</p></div>
+          <div class="card"><h3>複数leadを残せる</h3><p>異なる多点変異解があれば、後段で凝集・非特異結合・製造性のどれかが失敗しても代替経路を持てる。</p></div>
+          <div class="card"><h3>生成モデルの制約として使える</h3><p>自由度の高い生成器の候補を、骨格保持・energy・自然頻度でfilterする。生成AIと競合するより、安全域を与える部品として有用。</p></div>
+          <div class="card"><h3>失敗を構造的に説明できる</h3><p>Cetuximabの水networkのように、計算表現が欠けると失敗する。scoreだけでなく、入力構造と相互作用の観察が必要。</p></div>
+        </div>
+      </section>
+
+      <section id="limits">
+        <div class="kicker">Cautions</div><h2>限界と注意点</h2>
+        <div class="grid">
+          <div><h3>著者が示した限界</h3><ul><li>正確なbound structureが必要。</li><li>ordered waterを明示的に扱えない。</li><li>対象ごとに設計余地が大きく異なる。</li><li>一部変異は目視追加で、完全自動ではない。</li></ul></div>
+          <div><h3>評価解釈の限界</h3><ul><li>4 campaignでは一般成功率を推定できない。</li><li>6G08主要SPRは単一測定。</li><li>D44.1の低epistasisは選抜頻度相関で、全配列の個別測定ではない。</li><li>MHC-II predictionは実免疫原性の証明ではない。</li></ul></div>
+          <div><h3>AIとしての限界</h3><ul><li>EpiNNetは小型surrogateで、汎化型foundation modelではない。</li><li>energyはnative state中心で、off-target/misfolded stateを直接最適化しない。</li><li>wet-lab developability screenは依然必要。</li></ul></div>
+          <div><h3>ライセンス・利益相反</h3><ul><li>論文CC BY-NC-ND、codeはnon-profit license。</li><li>Rosettaは別ライセンス。</li><li>AstraZeneca所属著者、関連patent inventorsを含む。</li></ul></div>
+        </div>
+        <p class="note warning"><strong>最重要の注意:</strong> 「LAffAbならどの抗体も一回で最適化できる」とは言えない。入力構造に見えない水・conformational ensemble・off-target stateが重要な抗体では、設計空間そのものを誤る。</p>
+      </section>
+
+      <section id="code">
+        <div class="kicker">Reproducibility</div><h2>Code / License / Weights / Data</h2>
+        <dl class="codegrid">
+          <dt>公式コード</dt><dd><a href="https://github.com/Fleishman-Lab/LAffAb_public">Fleishman-Lab/LAffAb_public</a> — RosettaScripts XML、examples、flags、H3位置別頻度</dd>
+          <dt>Software archive</dt><dd><a href="https://doi.org/10.5281/zenodo.21374713">Zenodo v1.0</a></dd>
+          <dt>ライセンス</dt><dd>READMEにNon-Profit Open Software License 3.0。独立LICENSE fileは見つからない。Rosettaは別条件。</dd>
+          <dt>EpiNNet</dt><dd><a href="https://github.com/Fleishman-Lab/htFuncLib-web-server">htFuncLib-web-server</a> のnotebook。ライセンス記載は見つからない。</dd>
+          <dt>Weights / HF</dt><dd>固定checkpointは該当なし。公式Hugging Face model/datasetは見つからず。</dd>
+          <dt>配列</dt><dd>4 D44.1、10 6G08、59 Urelumab designのFv配列をSupplementary Data 17–19で公開。</dd>
+          <dt>Raw data</dt><dd>Nature Source Data、Supplementary Data 1–19、<a href="https://doi.org/10.6084/m9.figshare.32000151">D44.1 nanopore BAM</a>。</dd>
+          <dt>構造</dt><dd><a href="https://www.rcsb.org/structure/1MLC">1MLC</a>、<a href="https://www.rcsb.org/structure/5OCC">5OCC</a>、<a href="https://www.rcsb.org/structure/6MHR">6MHR</a>。</dd>
+        </dl>
+        <p class="small">再現性は比較的高いが、PSSM作成、目視採用変異、全campaign一括script、wet-lab工程は完全自動化されていない。READMEの「CADAbRe uses git version...」はdocumentationの残存記述に見えるため注意。</p>
+      </section>
+
+      <section id="knowledge">
+        <div class="kicker">Primer</div><h2>読む前に知っておくとよい概念</h2>
+        <div class="grid">
+          <div class="card"><h3>CDR / framework</h3><p>6本のCDRが抗原を認識するが、frameworkと他CDRがloop形状を支える。</p></div>
+          <div class="card"><h3>KD</h3><p>小さいほど強い結合。kaとkdの比なので、同じKDでも結合・解離速度は異なる。</p></div>
+          <div class="card"><h3>Developability</h3><p>発現、熱安定性、monomer率、凝集、自己会合、非特異結合などの薬らしさ。</p></div>
+          <div class="card"><h3>Rosetta energy</h3><p>物理化学的相互作用の経験的近似。絶対自由energyではなく相対rankingに使う。</p></div>
+          <div class="card"><h3>PSSM / MSA</h3><p>各位置の自然残基頻度を使い、進化的に不自然なmutationを除く。</p></div>
+          <div class="card"><h3>Epistasis</h3><p>変異効果が独立加算にならない現象。負のepistasisが多点変異を破綻させる。</p></div>
+        </div>
+      </section>
+
+      <section id="selection">
+        <div class="kicker">Why selected</div><h2>今回この1報を選んだ理由</h2>
+        <p>2026-11-05公開の査読済み新着で、構造計算からwet-labまで一貫し、affinity向上、off-target選択性、developability rescue、失敗原因を1報で比較できる。前回のCHADがin silico optimizationだったのに対し、今回は実験測定と公開Source Dataで現実のtrade-offを学べる。</p>
+        <p>SANDANはde novo CDR-H3＋phage display、<em>Can agents reliably design therapeutic antibodies?</em>はLLM agent評価、Multi-Objective Amortized CDRH3 Samplingは14目的GFNとして有力候補だった。LAffAbは公式code、全設計配列、raw/source data、negative resultまで揃い、現時点の学習価値と再現性のバランスが最も高いと判断した。</p>
+        <p><strong>読む優先度: High。</strong> 生成器の華やかさより前に必要な「どこを変えてはいけないか」を定量化しており、生成AI、affinity predictor、lab-in-the-loopの候補選別を実際の物性制約へ接続する基盤になる。</p>
+      </section>
+
+      <section id="sources" class="sources">
+        <div class="kicker">Audit trail</div><h2>検索ログと出典</h2>
+        <ul>
+          <li><strong>本文:</strong> <a href="https://www.nature.com/articles/s41467-026-78946-3">Nature Communications article</a>、本文PDF 16ページを全ページrender確認。</li>
+          <li><strong>Supplementary:</strong> Supplementary Information 9ページを全ページrender確認。Figure 1–5、Supplementary Figure 1–10、Supplementary Data 1–19、Source Dataを確認。</li>
+          <li><strong>Code:</strong> <a href="https://github.com/Fleishman-Lab/LAffAb_public">LAffAb_public</a>、<a href="https://github.com/Fleishman-Lab/htFuncLib-web-server">htFuncLib-web-server</a>、<a href="https://doi.org/10.5281/zenodo.21374713">Zenodo</a>。</li>
+          <li><strong>Data:</strong> <a href="https://doi.org/10.6084/m9.figshare.32000151">Figshare nanopore BAM</a>、PDB 1MLC/5OCC/6MHR。</li>
+          <li><strong>検索query:</strong> antibody artificial intelligence design November 2026; LAffAb antibody GitHub; s41467-026-78946-3 code data; site:huggingface.co LAffAb。</li>
+          <li><strong>比較候補:</strong> <a href="https://doi.org/10.1093/abt/tbag054">SANDAN</a>、<a href="https://arxiv.org/abs/2611.00558">Can agents reliably design therapeutic antibodies?</a>、<a href="https://arxiv.org/abs/2610.16920">Multi-Objective Amortized CDRH3 Sequence Sampling</a>、MIMOSA、OFAntibody。</li>
+          <li><strong>画像方針:</strong> 論文はCC BY-NC-ND 4.0で改変不可。原Figureは保存・転載せず、報告値と処理関係のみを新しい構成・配色で独自可視化した。</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+  <footer class="footer">Research note prepared 2026-11-16 JST · 事実と解釈を分離し、数値は本文・Supplementary・Source Dataで照合</footer>
+</body>
+</html>
