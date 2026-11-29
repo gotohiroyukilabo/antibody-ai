@@ -1,0 +1,247 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AbEpiTope-1.0 精読ノート</title><style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#edf3f1;color:#19353a;font:17px/1.85 -apple-system,BlinkMacSystemFont,'Hiragino Sans','Yu Gothic',sans-serif}a{color:#116b72;overflow-wrap:anywhere}header,main,nav,footer{max-width:1120px;margin:auto}header{padding:64px 40px 35px}h1{font-size:clamp(27px,4vw,43px);line-height:1.35;letter-spacing:-.025em;max-width:1000px}h2{font-size:26px;line-height:1.45;border-bottom:2px solid #d7e7e1;padding-bottom:14px}h3{font-size:21px;line-height:1.5}p,li{overflow-wrap:anywhere}header .eyebrow{font-size:14px;font-weight:700;color:#39716b;letter-spacing:.12em}.badge{display:inline-block;background:#d9eae3;padding:3px 13px;margin:4px;border-radius:30px;font-size:14px}.lead{font-size:20px;max-width:900px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:0 25px}.card{background:#153e43;color:white;padding:22px;border-radius:13px}.card h3{font-size:27px;margin:0 0 10px}.card p{font-size:15px;line-height:1.7;margin:0}nav{padding:28px 40px}nav a{display:inline-block;margin:5px 15px 5px 0;font-size:14px}section{background:white;margin:22px 25px;padding:28px 35px;border-radius:12px;scroll-margin-top:15px}section>h2:first-child{margin-top:0}table{border-collapse:collapse;width:100%;font-size:15px;table-layout:fixed}th,td{border-bottom:1px solid #d5e1dd;text-align:left;padding:12px 10px;vertical-align:top;overflow-wrap:anywhere}th{background:#eaf3ef}img{max-width:100%;height:auto;display:block;margin:20px auto}code{font-size:.88em;overflow-wrap:anywhere}#s7{border-left:6px solid #bf8842;background:#fffaf0}footer{padding:30px 40px;font-size:14px}.intro{max-width:none}.intro p{font-size:16px}.table-wrap{overflow:auto}a:focus{outline:3px solid #c48b30}
+@media(max-width:700px){header{padding:30px 20px}.cards{grid-template-columns:1fr 1fr;padding:0 15px}.card{padding:16px}.card h3{font-size:23px}nav{padding:18px 20px}section{margin:15px;padding:23px 18px}h2{font-size:23px}table{font-size:13px}td,th{padding:8px 5px}body{font-size:16px}img{min-width:0}}
+@media(max-width:420px){.cards{grid-template-columns:1fr}.card h3{font-size:23px}}
+@media print{@page{size:A4;margin:15mm}body{background:white;font-size:10pt}header{padding:0}h1{font-size:24pt}nav{display:none}section{padding:8px 0;margin:12px 0;border-radius:0}h2,h3{break-after:avoid}p,li{orphans:3;widows:3}tr,img,.card{break-inside:avoid}.cards{grid-template-columns:1fr 1fr;padding:0}.card{background:#edf3f1;color:#19353a;padding:12px}a{color:inherit}table{font-size:9pt}footer{padding:10px 0}#s7{padding-left:12px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body><header><div class="eyebrow">WEEKLY RESEARCH · 2026-11-29</div><h1>AbEpiTope-1.0: Improved antibody target prediction by use of AlphaFold and inverse folding</h1><p class="lead">予測構造の界面品質と、正しい抗体の選択を別々に学ぶ。AlphaFold複合体をESM-IF1の表現で採点する研究。</p><p><span class="badge">2025</span><span class="badge">Science Advances</span><span class="badge">モデル起点</span><span class="badge">優先度 High</span></p><p><a href="https://doi.org/10.1126/sciadv.adu1823">原論文 DOI →</a>　<a href="20261129_AbEpiTope-1.0%20Improved%20antibody%20target%20prediction%20by%20use%20of%20AlphaFold%20and%20inverse%20folding.md">Markdown精読ノート →</a></p></header><main><div class="cards"><article class="card"><h3>2つの役割</h3><p>Scoreは界面の品質、Targetは抗体の組合せを採点。</p></article><article class="card"><h3>61.21%</h3><p>4択・1,730群のRank-1。AFの42.08%に対し+19.13ポイント。</p></article><article class="card"><h3>55.96%</h3><p>時期と配列類似性で絞った109群。AFは44.04%。</p></article><article class="card"><h3>用途の境界</h3><p>親和性や実験結合率ではない。rigid-body dockingへの適用は非推奨。</p></article></div><nav aria-label="目次"><a href="#s0">背景と問題設定</a><a href="#s1">この論文のコアアイデア</a><a href="#s2">手法の詳細</a><a href="#s3">データセットと評価設計</a><a href="#s4">主要結果</a><a href="#s5">重要なFigure/Table</a><a href="#s6">抗体研究・創薬への意味</a><a href="#s7">限界と注意点</a><a href="#s8">Code / License / Weights</a><a href="#s9">この論文を読む上での前提知識</a><a href="#s10">自分用メモ</a><a href="#s11">今回この1報を選んだ理由</a><a href="#s12">読む優先度</a><a href="#s13">書誌情報</a><a href="#s14">関連キーワード</a><a href="#s15">検索ログ</a></nav><section id="s0"><h2>背景と問題設定</h2><p>抗原表面の「抗体が結合しやすい場所」を予測するだけでは、ある特定の抗体がどこに結合するかは分からない。抗体固有のCDR配列や形状を踏まえた予測が必要になる。一方、複合体をもっともらしく配置できても、正しい組合せかは別問題である。抗体の多様性は通常のタンパク質間共進化だけでは説明しにくく、AlphaFoldのMSA情報も抗体–抗原では弱くなる。[1]</p>
+<p>本研究は、構造精度予測だけで抗体特異性を評価したことにせず、抗体を交換する対照を設けた点が重要である。候補のドッキング姿勢を選ぶ場面と、複数抗体から標的候補を選ぶ場面を区別して学べる。</p>
+</section>
+<section id="s1"><h2>この論文のコアアイデア</h2><p>複合体PDB/CIFから重原子間4 Å以内の界面を抽出する。ESM-IF1が出す各残基の512次元表現を界面で平均し、小さな全結合ネットワークに渡す。同じ表現でも、実験構造との一致度を学習すればAbEpiScore、true/swapの区別を学習すればAbEpiTargetになる。「逆フォールディングの事前学習表現を下流の評価器に使う」と理解するのが適切で、ESM-IF1全体を端から再学習したとは解釈しない。[1,3]</p>
+<p><img src="assets/20261129_AbEpiTope/method.svg" alt="入力構造、4 Å界面抽出、ESM-IF1、2種類の予測ヘッドの関係"></p>
+<p>原論文MethodsおよびTable 3を参考にした独自の要約図（原図の転載ではない）。出典: <a href="https://doi.org/10.1126/sciadv.adu1823">原論文</a>。図制作: 本ノート。</p>
+</section>
+<section id="s2"><h2>手法の詳細</h2><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>AbEpiScore-1.0</th>
+<th>AbEpiTarget-1.0</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>入力</td>
+<td>界面のESM-IF1表現の平均、512次元</td>
+<td>同左</td>
+</tr>
+<tr>
+<td>隠れ層</td>
+<td>300 → 150 → 100</td>
+<td>450 → 250 → 50</td>
+</tr>
+<tr>
+<td>出力</td>
+<td>1値、AbAgIoUの回帰</td>
+<td>2 logitsをsoftmax、true側のスコア</td>
+</tr>
+<tr>
+<td>損失</td>
+<td>平均二乗誤差（MSE）</td>
+<td>cross-entropy</td>
+</tr>
+<tr>
+<td>dropout</td>
+<td>0.6 / 0.65 / 0.5</td>
+<td>0.65 / 0.65 / 0.5</td>
+</tr>
+<tr>
+<td>モデル選択</td>
+<td>validation MSE</td>
+<td>validation AUC最大</td>
+</tr>
+</tbody></table>
+<p>共通の学習率は0.00005、weight decayは0.001、最大40 epochs。平均プーリングより複雑なattention集約も試したが、改善せず遅かったため採用しない。比較対象はone-hot、ESM2、AntiFold、未調整ESM-IF1、AlphaFoldの0.8 ipTM + 0.2 pTMである。[1]</p>
+<p>AbAgIoUは、実験と予測それぞれの界面残基集合T、Pに対して |T∩P| / |T∪P|。抗体側と抗原側を含み、余分な接触残基にも罰則がある。AgIoUは抗原側だけを比べるため、抗体を交換した条件でもエピトープの位置を比較できる。DockQは接触再現と構造誤差を組み合わせた別の指標であり、IoUと同じ値ではない。[1]</p>
+<p>Scoreは接触のあるtrue構造で学習する。TargetのMethodsでは各ペアの30構造からAbEpiScore最大の代表構造を選び、同じ抗原のtrue/swapをまとめて分類学習・評価する。一方Resultsの一般的な順位評価の説明では、各スコアで30構造の最大値を使うと記載される。厳密な再現時は、公開の構造別スコアと補足手順でこの選択規則を照合したい。接触がなく採点できない構造には、論文評価では同じペアの最低スコアを代入するが、配布ソフトでは失敗ファイルとして扱われる。[1,3]</p>
+</section>
+<section id="s3"><h2>データセットと評価設計</h2><p>PDB biological assemblyから2023-02-02より前の結晶構造を集め、H/L可変ドメインと40残基以上の抗原、分解能3.5 Å未満、R factor 0.26未満などで絞る。HCDR3が抗原の重原子から4 Å以内にあることも要求する。複数複合体を含むPDBを展開し、H鎖・L鎖・全抗原鎖が99%超一致する重複を削減する。[1]</p>
+<table>
+<thead>
+<tr>
+<th>評価単位</th>
+<th>規模・条件</th>
+<th>読み方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>構造精度の主評価</td>
+<td>1,730ペア × 30構造 = 51,900構造</td>
+<td>51,900個の独立した抗体ではない</td>
+</tr>
+<tr>
+<td>標的順位の主評価</td>
+<td>1,730群、各true 1 + swap 3</td>
+<td>同じ抗原について4候補を順位付け</td>
+</tr>
+<tr>
+<td>分割</td>
+<td>抗原65%、抗体H/L 95%の配列同一性を基準に5群</td>
+<td>swap抗体も同じpartitionから選択</td>
+</tr>
+<tr>
+<td>nested CV</td>
+<td>外側test 1群、内側train 3群＋validation 1群</td>
+<td>内側4モデルを平均し、外側を5回交代</td>
+</tr>
+<tr>
+<td>時期別のAfter</td>
+<td>2021-09-30後の201から類似配列を除き109</td>
+<td>元の1,730内の時期・類似性別評価</td>
+</tr>
+<tr>
+<td>候補数拡張</td>
+<td>17抗原群、各true 1 + swap 16</td>
+<td>小規模な17択評価</td>
+</tr>
+</tbody></table>
+<p>構造はColabFold版AlphaFold-2.3、MSAあり、templateなしで生成する。学習用には追加実行があるが、主評価は5モデル×6 seeds＝30構造に揃える。構造生成の計算費用は、採点だけの時間とは別である。[1]</p>
+<p>データ記載には要照合点がある。Methodsの「1,932から277除外して1,733」は算術的に一致しない。swap構造は本文で155,570、公式Dataでは155,700（5,190×30）と記載される。本ノートでは確実な評価単位1,730群を軸にし、差の原因を推定しない。Afterも完全な外部新規収集コホートではなく、元データの時期別サブセットで、swap側にはBefore由来抗体が入りうる。[1,2]</p>
+</section>
+<section id="s4"><h2>主要結果</h2><table>
+<thead>
+<tr>
+<th>評価</th>
+<th align="right">AlphaFold-2.3</th>
+<th align="right">提案法</th>
+<th>解釈</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AbAgIoUとのPCC</td>
+<td align="right">0.5602</td>
+<td align="right">Score 0.8036</td>
+<td>界面一致度との相関が改善</td>
+</tr>
+<tr>
+<td>205閾値で平均したAUC</td>
+<td align="right">0.8900</td>
+<td align="right">Score 0.9213</td>
+<td>単一閾値のAUCではない</td>
+</tr>
+<tr>
+<td>DockQ acceptableの複合体別AUC</td>
+<td align="right">0.748</td>
+<td align="right">Score 0.743</td>
+<td>この条件ではAFがわずかに高い</td>
+</tr>
+<tr>
+<td>DockQ mediumの複合体別AUC</td>
+<td align="right">0.879</td>
+<td align="right">Score 0.892</td>
+<td>高品質側の選別に改善</td>
+</tr>
+<tr>
+<td>DockQ highの複合体別AUC</td>
+<td align="right">0.821</td>
+<td align="right">Score 0.843</td>
+<td>評価可能な72ペアに限定</td>
+</tr>
+<tr>
+<td>4択Rank-1 accuracy、全体</td>
+<td align="right">42.08%</td>
+<td align="right">Target 61.21%</td>
+<td>+19.13ポイント</td>
+</tr>
+<tr>
+<td>4択Rank-1 accuracy、After 109群</td>
+<td align="right">44.04%</td>
+<td align="right">Target 55.96%</td>
+<td>+11.92ポイント</td>
+</tr>
+<tr>
+<td>17択Rank-1 accuracy、17群</td>
+<td align="right">35.29%</td>
+<td align="right">Target 47.06%</td>
+<td>小標本、4択と混ぜない</td>
+</tr>
+</tbody></table>
+<p>上表はTable 1、Table 2、Figure 5およびResultsから必要な値のみ再構成。PCC・AUC・accuracyはいずれも高いほどよい。AUCは両ラベルを含む複合体だけで計算され、acceptable/medium/highの対象数は604/359/72である。閾値はDockQ ≥0.23 / ≥0.49 / ≥0.8。[1]</p>
+<p><img src="assets/20261129_AbEpiTope/results.svg" alt="4択、Afterの4択、17択の条件別Rank-1 accuracy"></p>
+<p>原論文Table 2・Figure 5およびResultsの報告値を参考にした独自の要約図（原図の転載ではない）。出典: <a href="https://doi.org/10.1126/sciadv.adu1823">原論文</a>。横軸は正解を1位に選ぶ割合（%、高いほどよい）、全条件で0–100%。</p>
+<p>AbEpiScoreの4択精度は39.97%で、構造精度予測をそのまま標的同定に転用しても最良にはならない。TargetにAlphaFoldスコアを足したモデルは61.73%だが、公開の基本モデルの61.21%とは区別する。4択の理論ランダム水準は25%で、論文の乱数実験値23.12%とは異なる。[1]</p>
+<p>Afterのacceptable判別AUCはAlphaFold 0.621、Score 0.676（評価可能52ペア）。また全体で306ペアは30構造すべてのAbAgIoUが0だった。良い構造が生成されなければ、再採点だけで正しい姿勢を取り戻せない。高スコア群だけを採用すると順位が改善するが、Figure 5C/Dの縦軸は平均true rank scoreであり、結合率・precisionと読み替えてはいけない。[1]</p>
+</section>
+<section id="s5"><h2>重要なFigure/Table</h2><h3>Table 1 — 構造精度予測の改善と例外</h3>
+<ul>
+<li>何を示すか: 回帰相関、複数閾値の平均AUC、複合体内でのDockQ品質判別。</li>
+<li>読み取り方: 全構造をまとめた指標と、各ペアの30構造を順位付けする指標を区別する。</li>
+<li>数値・重要性: PCC 0.8036対0.5602。一方acceptableでは0.743対0.748で、全指標で優越するわけではない。</li>
+<li>Markdown/HTMLの扱い: 上の独自要約表。原表は転載しない。</li>
+<li>出典: <a href="https://backend.orbit.dtu.dk/ws/portalfiles/portal/415546860/sciadv.adu1823_1_.pdf">著者所属機関の版元PDF、本文p.3</a>。ライセンス確認済み: 論文はCC BY-NC 4.0。</li>
+</ul>
+<h3>Table 2 — 界面採点と抗体選択は別タスク</h3>
+<ul>
+<li>何を示すか: 正解抗体と3個の交換抗体を同一抗原上で比較した順位。</li>
+<li>読み取り方: Rank-1は高いほど、平均true順位は低いほどよい。</li>
+<li>数値・重要性: Score 39.97%、Target 61.21%、AlphaFold 42.08%。Targetの平均true順位は1.7543、AlphaFoldは2.1260。学習目標を変える価値を示す。</li>
+<li>Markdown/HTMLの扱い: 独自の比較図・要約表。</li>
+<li>出典: <a href="https://backend.orbit.dtu.dk/ws/portalfiles/portal/415546860/sciadv.adu1823_1_.pdf">版元PDF、本文p.5</a>。ライセンス確認済み: CC BY-NC 4.0。</li>
+</ul>
+<h3>Figure 5 — 学習期限後の性能と信頼度</h3>
+<ul>
+<li>何を示すか: Before/Afterでの構造品質判別、正解抗体の順位、高スコア群から順に採用した場合の平均順位。</li>
+<li>読み取り方: Aは一部の評価可能ペア、Bは全群の4択、C/Dは採用数と平均true rank scoreの関係。</li>
+<li>数値・重要性: Afterの4択は55.96%対44.04%。ただしAfterは109群であり、一般的な実験成功確率の校正とは異なる。</li>
+<li>記載差: BeforeのTargetは図中62.26%、本文62.38%。どちらかへ黙って統一せず、主要比較には一致するAfter値を用いた。</li>
+<li>Markdown/HTMLの扱い: 独自比較図と読み解き。原図の転載なし。</li>
+<li>出典: <a href="https://backend.orbit.dtu.dk/ws/portalfiles/portal/415546860/sciadv.adu1823_1_.pdf">版元PDF、本文p.8</a>。ライセンス確認済み: CC BY-NC 4.0。</li>
+</ul>
+</section>
+<section id="s6"><h2>抗体研究・創薬への意味</h2><p>実用上は、候補ごとに複数の複合体構造を作り、Scoreで界面の品質、Targetで組合せの優先度を別々に整理する使い方が考えられる。エピトープ仮説を伴う候補選択に使えるが、発現量、安定性、凝集、結合親和性の代替評価器ではない。ARID-sfのようなドッキング再順位付け研究と比較するときも、「同一ペア内の姿勢」と「別抗体間の選択」のどちらを評価したかを揃える必要がある（本ノートの考察）。</p>
+</section>
+<section id="s7"><h2>限界と注意点</h2><p><strong>著者が認める限界:</strong> AlphaFoldの学習期限前構造を主データに含む。大規模な候補数拡張は計算資源の制約で行えず、17択は17群のみ。精度は上流の構造生成に依存する。[1]</p>
+<p><strong>本ノートの考察:</strong> swapは別標的抗体の組合せであり、実験で非結合を確認した陰性ではない。交差反応があればラベルに誤りが入る。実際のスクリーニングには正解なし・複数正解の候補集合もあるが、本評価は原則1正解を含む。softmaxの数値をそのまま未知標的への結合確率とはみなせない。H/Lを含む学習データなので、VHH専用の汎化性能は別途確認が必要。配列クラスタ分割でも、基盤モデルの事前学習由来の重複を完全に排除したとはいえない。</p>
+</section>
+<section id="s8"><h2>Code / License / Weights</h2><ul>
+<li>コード公開: あり。実装種別: 著者公式実装。GitHub確認: 確認済み。</li>
+<li>GitHub URL: <a href="https://github.com/mnielLab/AbEpiTope-1.0">mnielLab/AbEpiTope-1.0</a>。確認commit: <code>799732b701ca817ac063cacb9b26b8c122fe07e9</code>。</li>
+<li>GitHub以外のコードURL: 独立のコード配布は見つからず。<a href="https://services.healthtech.dtu.dk/services/AbEpiTope-1.0/">公式web server</a>あり。</li>
+<li>リポジトリのライセンス: READMEでは学術グループの非商用利用を許諾し、営利利用には別ライセンスが必要。独立LICENSEファイルはtree内に見つからず。</li>
+<li>ライセンス確認元: <a href="https://github.com/mnielLab/AbEpiTope-1.0/blob/main/README.md">README License</a>、公式サービス、<a href="https://github.com/mnielLab/AbEpiTope-1.0/blob/main/setup.py">setup.py</a>。setup.pyのMIT classifierとREADMEの条件が不一致であり、MITとして商用自由とは判断できない。論文のCC BY-NC 4.0とも区別する。</li>
+<li>Hugging Face URL: 見つからず。種別: 該当なし。検索範囲は下記ログ参照。</li>
+<li>モデル重み・チェックポイント公開: あり。重み公開URL: <a href="https://github.com/mnielLab/AbEpiTope-1.0/tree/main/abepitope/models/abepiscore1.0">Score</a>、<a href="https://github.com/mnielLab/AbEpiTope-1.0/tree/main/abepitope/models/abepitarget1.0">Target</a>。各20個の<code>.pt</code>を確認。GitHub Releasesは空。</li>
+<li>データセット公開: あり。<a href="https://services.healthtech.dtu.dk/services/AbEpiTope-1.0/">公式Dataタブ</a>にtrue/swapのFASTA、構造、スコアCSV、partition、17×17評価データがある。全アーカイブのダウンロード・ハッシュ検証は未実施。</li>
+<li>再現性メモ: 公開推論コードは配置された重みの出力を平均する。既存ベンチマークに全20モデルをそのまま使うと、各外側test用4モデルだけを用いる論文CVと同じ評価にはならない。推論の入口は<code>demo.ipynb</code>、<code>StructureData.encode_proteins()</code>、<code>EvalAbAgs.predict()</code>。[2,3]</li>
+</ul>
+<p>公式READMEはrigid-body docking構造で良い採点にならないと明記する。入力をAlphaFold以外に広げる場合は検証が必要。webページ内にも最大ファイル数120と30の記載差があり、論文時点の100とも異なるため、固定の上限として案内しない。本調査ではインストール・推論そのものは実行していない。[1–3]</p>
+</section>
+<section id="s9"><h2>この論文を読む上での前提知識</h2><ul>
+<li>エピトープ／パラトープ: 抗原側／抗体側の接触部位。相互作用する残基集合として定義する。</li>
+<li>逆フォールディング: 構造を条件に配列の適合性を学ぶ。本研究はその内部表現を採点に転用する。</li>
+<li>ipTMとpTM: 予測構造に対するモデルの信頼度。実測の親和性ではない。</li>
+<li>IoU: 集合の共通部分を和集合で割る。見逃しと余分な予測をともに反映する。</li>
+<li>AUCとRank-1: 前者は閾値を動かした判別性能、後者は候補集合で正解を最上位に選ぶ割合。</li>
+<li>nested CV: 調整・モデル選択用データと、最終評価用データを分離する仕組み。</li>
+</ul>
+</section>
+<section id="s10"><h2>自分用メモ</h2><ul>
+<li>まず公開CSVでTable 1/2を再集計し、代表構造選択と欠損処理を確かめたい。</li>
+<li>自分の標的では実験陰性、交差反応、正解なし条件も含めて評価したい。</li>
+<li>関連して読む: ESM-IF1、AntiFold、AlphaFold-Multimer、DockQ、ARID-sf。比較は同じ生成構造と同じ分割で行う。</li>
+<li>実装入口: <a href="https://github.com/mnielLab/AbEpiTope-1.0/blob/main/demo.ipynb">demo.ipynb</a>。最初は同梱PD-1例で入出力を確認する。</li>
+</ul>
+</section>
+<section id="s11"><h2>今回この1報を選んだ理由</h2><p>ユーザー指定の論文であり、weeklyではこの1報だけを採用した。新着枠ではなくモデル起点・評価設計の学習枠として扱う。構造の正しさと抗体特異性を分け、swap負例・配列分割・時期別評価・重み配布まで追えるため、抗体AIの評価を読む基盤になる。</p>
+</section>
+<section id="s12"><h2>読む優先度</h2><p><strong>High。</strong> 複合体confidenceを抗体選択へ使いたい場合に直接役立つ。主要性能だけでなく、候補数と負例の定義が結果を変えることを学べる。</p>
+</section>
+<section id="s13"><h2>書誌情報</h2><ul>
+<li>URL/DOI: <a href="https://doi.org/10.1126/sciadv.adu1823">10.1126/sciadv.adu1823</a></li>
+<li>公開日: 2025-06-13。今回、別の改訂版は確認していない。</li>
+<li>著者: Joakim Nøddeskov Clifford、Eve Richardson、Bjoern Peters、Morten Nielsen。</li>
+<li>所属: Technical University of Denmark, Department of Health Technology／La Jolla Institute for Immunology, Center for Infectious Disease and Vaccine Research。</li>
+<li>掲載誌: Science Advances 11(24), eadu1823。PMID: 40512857。</li>
+<li>リサーチ日: 2026-11-29（日本時間）。分類: モデル起点／ベンチマーク・データセット。[1,4]</li>
+</ul>
+</section>
+<section id="s14"><h2>関連キーワード</h2><p>[[抗体特異的エピトープ予測]] / [[逆フォールディング]] / [[ESM-IF1]] / [[DockQ]] / [[データリーク]] / [[抗体抗原相互作用]]</p>
+</section>
+<section id="s15"><h2>検索ログ</h2><p>2026-11-29実施。クエリは<code>&quot;AbEpiTope-1.0&quot;</code>、<code>site:huggingface.co &quot;AbEpiTope&quot;</code>。採用はユーザー指定の1報。PubMedの書誌、DTU Orbitの版元PDF全本文、公式サービスのData・利用条件、GitHub README・tree・main.py・setup.py・Releasesを確認した。本文の全Figure 1–6／Table 1–3の説明を読み、主要なTable 1/2・Figure 5を選定した。PMC HTMLはブラウザ確認画面となり、アクセス制限の回避はせず、所属機関の公開PDFを用いた。補足PDFは出版社で403となり取得できず、補足S1–S10・Figures S1–S28の独立検証は未完了。READMEに転載された利用ガイダンスは確認したが、補足全体の確認とは扱わない。</p>
+<p>コード・重み探索は公式論文リンク、GitHub repository tree、各モデルディレクトリ、Releases、公式Dataを対象とした。GitHubのコード・重みを確認できたため、外部ストレージの網羅検索は行っていない。Hugging Faceの指定検索では公開モデル／データセットは見つからなかった。主要表の数値はPDF本文と表を照合し、Figure 5のBefore値の差は上記に残した。図はすべて独自要約で、出版社画像・本文PDFは本リポジトリに転載しない。</p>
+<h3>出典</h3>
+<ol>
+<li><a href="https://doi.org/10.1126/sciadv.adu1823">原論文DOI</a>／<a href="https://backend.orbit.dtu.dk/ws/portalfiles/portal/415546860/sciadv.adu1823_1_.pdf">DTU Orbit版元PDF</a>（Methods、Results、Table 1–3、Figure 1–6、CC BY-NC 4.0）。</li>
+<li><a href="https://services.healthtech.dtu.dk/services/AbEpiTope-1.0/">公式サービス・Data・利用条件</a>。</li>
+<li><a href="https://github.com/mnielLab/AbEpiTope-1.0/blob/main/README.md">GitHub README</a>／<a href="https://github.com/mnielLab/AbEpiTope-1.0/blob/main/abepitope/main.py">推論コード</a>／<a href="https://github.com/mnielLab/AbEpiTope-1.0/blob/main/setup.py">setup.py</a>／<a href="https://github.com/mnielLab/AbEpiTope-1.0/tree/main/abepitope/models">重み</a>／<a href="https://github.com/mnielLab/AbEpiTope-1.0/releases">Releases</a>。</li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/40512857/">PubMed 40512857</a>。</li>
+</ol>
+</section></main><footer>Clifford et al. (2025) の日本語精読ノート。図は独自再構成。本文・補足の確認範囲と数値の不一致は検索ログおよび各節に記載。</footer></body></html>
