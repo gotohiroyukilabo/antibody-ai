@@ -1,0 +1,256 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Beyond Sequence and Structure: Pretraining PLMs on Continuous Biophysical Fields</title><style>*{box-sizing:border-box}body{margin:0;background:#eef1f7;color:#25334b;font:17px/1.9 -apple-system,'Hiragino Sans',sans-serif}header,main,footer{max-width:1120px;margin:auto}header{padding:55px 35px 30px}h1{font-size:38px;line-height:1.4}h2{font-size:25px;line-height:1.5;border-bottom:2px solid #dae1ef;padding-bottom:12px}h3{font-size:21px}a{color:#315786;overflow-wrap:anywhere}p,li,td{overflow-wrap:anywhere}section{margin:22px;padding:28px 32px;background:white;border-radius:12px}section>h2:first-child{margin-top:0}nav{padding:25px 35px}nav a{display:inline-block;margin:5px 12px 5px 0;font-size:14px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:0 22px}.card{background:#293e64;color:white;padding:22px;border-radius:12px}.card h3{margin:0;font-size:25px}.card p{font-size:15px}.badge{display:inline-block;padding:4px 12px;background:#dce4f2;margin:4px;border-radius:20px;font-size:14px}table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px}td,th{padding:10px 8px;vertical-align:top;text-align:left;border-bottom:1px solid #d7deeb}th{background:#eef2f9}img{max-width:100%;height:auto}code{font-size:.85em;overflow-wrap:anywhere}#s7{border-left:5px solid #b18a4c;background:#fffbf3}footer{padding:30px} @media(max-width:700px){header{padding:25px 20px}h1{font-size:27px}.cards{grid-template-columns:1fr}section{margin:14px;padding:22px 18px}body{font-size:16px}h2{font-size:23px}table{font-size:12px}td,th{padding:8px 4px}} @media print{@page{size:A4;margin:15mm}body{background:white;font-size:10pt}header{padding:0}h1{font-size:24pt}nav{display:none}section{margin:12px 0;padding:8px 0}h2,h3{break-after:avoid}img,table,.card{break-inside:avoid}p,li{orphans:3;widows:3}.cards{margin:0;grid-template-columns:repeat(3,1fr)}.card{background:#eef2f9;color:#25334b;padding:12px}.card h3{font-size:17px}table{font-size:9pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><header><p>WEEKLY RESEARCH · 2026-11-29</p><h1>Beyond Sequence and Structure: Pretraining PLMs on Continuous Biophysical Fields</h1><p>静電ポテンシャルを補助教師にする小型タンパク質言語モデル。学習設計、v2の転移結果、再現性を読む。</p><p><span class="badge">2026 / bioRxiv v2</span><span class="badge">査読前</span><span class="badge">新着・モデル起点</span><span class="badge">優先度 High</span></p><a href="https://www.biorxiv.org/content/10.64898/2026.11.09.765464v2.full">指定v2全文 →</a>　<a href="20261129_Beyond%20Sequence%20and%20Structure%20Pretraining%20PLMs%20on%20Continuous%20Biophysical%20Fields.md">Markdown精読ノート →</a></header><main><div class="cards"><article class="card"><h3>物理場を教師に</h3><p>配列encoderにAPBS静電場の予測課題を追加。推論では配列のみ。</p></article><article class="card"><h3>humanで改善</h3><p>組成調整後の差はCNN +0.0330、attention +0.0521。mixedには残らない。</p></article><article class="card"><h3>未解決の因果関係</h3><p>事前学習は各条件1回。静電場の内容と正則化を分離する対照は未実施。</p></article></div><nav aria-label="目次"><a href="#s0">背景と問題設定</a><a href="#s1">この論文のコアアイデア</a><a href="#s2">手法の詳細</a><a href="#s3">データセットと評価設計</a><a href="#s4">主要結果</a><a href="#s5">重要なFigure/Table</a><a href="#s6">抗体研究・創薬への意味</a><a href="#s7">限界と注意点</a><a href="#s8">Code / License / Weights</a><a href="#s9">この論文を読む上での前提知識</a><a href="#s10">今回この1報を選んだ理由</a><a href="#s11">読む優先度</a><a href="#s12">自分用メモ</a><a href="#s13">書誌情報</a><a href="#s14">関連キーワード</a><a href="#s15">検索ログ</a></nav><section id="s0"><h2>背景と問題設定</h2><p>通常のタンパク質言語モデルは配列の共起関係から、構造や物性を間接的に学ぶ。構造を学習させても、座標だけで電荷モデル・誘電率・溶媒効果が明示されるわけではない。本研究は、物理モデルが計算した静電ポテンシャルを教師にすることで、小型モデルにも有用な帰納バイアスを与えられるかを問う。[1, Sections 1–2]</p>
+<p>場は座標と物理計算の設定から決まるため、元の構造に存在しない独立情報が増えるわけではない。追加されるのは、連続体静電気学の仮定と電荷・溶媒モデルを通した「何を学ぶか」の指定である。静電場のボクセルを入力する3D CNNとは異なり、本研究では場を予測対象にする。</p>
+</section><section id="s1"><h2>この論文のコアアイデア</h2><p>学習時は「配列→encoder→局所場decoder」と「構造→APBS→教師場」の2経路を用意する。双方の場を球面調和関数に基づく記述子に変換し、その差を小さくする。encoderの出力は、マスクされた配列の復元と場の予測の両方に有用になるよう学習される。下流ではencoderを固定し、熱安定性などの予測ヘッドだけを学習する。[1, Figure 1]</p>
+<p><img src="assets/20261129_BioT/method.svg" alt="配列のencoderを静電場の教師で学習し、推論では配列だけを使うフロー"></p>
+<p>原論文Figure 1を参考にした独自の要約図（原図の転載ではない）。<a href="https://www.biorxiv.org/content/10.64898/2026.11.09.765464v2.full#F1">出典v2</a>。原論文ライセンス: CC BY-NC 4.0。学習用の構造・APBS経路と、推論時の配列経路を分けて読む。</p>
+</section><section id="s2"><h2>手法の詳細</h2><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>設計</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>配列入力</td>
+<td>stride 1の重なり合う3-mer。BOSの後にL−2トークン</td>
+</tr>
+<tr>
+<td>encoder</td>
+<td>5層Transformer、幅64、4 attention heads、RoPE</td>
+</tr>
+<tr>
+<td>パラメータ</td>
+<td>encoder約679K、decoder経路約398K、合計約1.1M trainable</td>
+</tr>
+<tr>
+<td>場の出力</td>
+<td>各トークン33³ボクセルの静電ポテンシャル</td>
+</tr>
+<tr>
+<td>decoder</td>
+<td>BOSで条件付けた固定座標系の4³ seed volumeを、SE(3)等変層で精緻化</td>
+</tr>
+<tr>
+<td>記述子</td>
+<td>12動径shell、次数l=0の平均とl=1…6のcross-shell power</td>
+</tr>
+<tr>
+<td>共通目的</td>
+<td>MLM、DINO、iBOT、表現崩壊を防ぐ仕組み</td>
+</tr>
+<tr>
+<td>追加目的</td>
+<td>場の不変記述子一致、全体レベル、動径energy、過剰total variation、masked field再構成</td>
+</tr>
+<tr>
+<td>学習</td>
+<td>80 epochs、4×H100、bf16、実効batch 16、AdamW</td>
+</tr>
+</tbody></table>
+<p>encoderの学習率は10⁻⁴、decoderは10倍、warmup 2,000 steps後にcosineで基準値の0.05倍へ減衰する。masked field再構成の実効重み3.0が最大であり、入力から隠した残基の環境を周辺配列から推定させる。[1, Section 3, Appendices A–E]</p>
+<p>単純なボクセル単位の誤差では、同じ配列でも教師構造の向きが異なると、平均的で球対称な場を出すことが有利になる。そこで向きに依存しない記述子を比較する。ただし不変性は格子を保つ24回転では厳密、連続回転では近似である。l=0は符号を保存するが、l≥1の二次量は符号を失う。場を全面的に反転しても、完全一致からの距離増加は7ブロック中1つに由来する2/7にとどまる。[1]</p>
+<p>「回転不変の損失」と「正しい場を一意に復元すること」は同じではない。残基ごとに別の回転をしても同じ損失になり、残基間の相対的な場の向きを十分拘束できない。構造を場から逆算する構想はFuture Workであり、実証済みの構造予測機能ではない。</p>
+</section><section id="s3"><h2>データセットと評価設計</h2><table>
+<thead>
+<tr>
+<th>データ</th>
+<th>規模・分割</th>
+<th>評価の要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CATH由来の事前学習</td>
+<td>train 21,418、held-out 5,355タンパク質</td>
+<td>MMseqs2とFoldseekで整理。held-outはcheckpoint選択にも使用</td>
+</tr>
+<tr>
+<td>FLIP Meltome mixed</td>
+<td>train 24,817、test 3,134</td>
+<td>13生物種、熱安定性Spearman</td>
+</tr>
+<tr>
+<td>FLIP human</td>
+<td>train 8,148、test 1,945</td>
+<td>主な改善の根拠</td>
+</tr>
+<tr>
+<td>FLIP human_cell</td>
+<td>train 5,792、test 1,366</td>
+<td>単一ヒト細胞株。head間で結果が不安定</td>
+</tr>
+<tr>
+<td>CAID disorder-PDB</td>
+<td>319タンパク質</td>
+<td>タンパク質単位の5-fold CV、残基ごとのlogistic regression</td>
+</tr>
+<tr>
+<td>PLM-Interact</td>
+<td>cross-species、Bernett、virus–human</td>
+<td>frozen表現＋同じcross-attention probe。各件数は未確認</td>
+</tr>
+<tr>
+<td>MHC I/II</td>
+<td>held-out binding sets</td>
+<td>同じ回帰headを10個ensemble。データ由来・件数・詳細分割は未確認</td>
+</tr>
+</tbody></table>
+<p>APBS 3.4.1、pdb2pqr 3.7.1、PARSEを使う。本文には150 mM、pH 7の記載がある一方、ソルバー設定全体と前処理コードは未公開である。事前学習のtrain/held-out間には厳密な同一性フィルタがなく、held-outの241件（4.5%）がtrainと3-mer集合を共有する。[1]</p>
+<p>主対照は同じ初期値・乱数seed・データ順・batchでfield目的を切るone-flag control。双方のencoderを固定し、ridge、CNN、attentionなどのheadを比較する。学習headは10 paired seedsだが、encoderの事前学習を10回したわけではない。fieldはepoch 75、controlは79の最良validation checkpointを使う。[1, Sections 4–5, Appendix H]</p>
+<p>Meltomeでは400次元のジペプチド組成を予測値とラベルからcross-fittingで取り除き、partial Spearmanを計算する。さらに3-mer包含率0.80以上で事前学習との重複を判定し、該当testタンパク質を除外する。これは遠縁相同体・同じfoldの混入を完全に排除する方法ではない。ESMとの露出比較にはUniProt所属など異なる判定法も含まれるため、棒グラフの差をそのまま公平なリーク率差とみなさない。[1, Appendix K]</p>
+</section><section id="s4"><h2>主要結果</h2><h3>熱安定性はhumanで最も確かな改善</h3>
+<table>
+<thead>
+<tr>
+<th>humanでの指標</th>
+<th align="right">CNN head</th>
+<th align="right">Attention head</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>生のSpearmanのfield−control</td>
+<td align="right">+0.0243</td>
+<td align="right">+0.0253</td>
+</tr>
+<tr>
+<td>組成調整後のpartial Spearman差</td>
+<td align="right">+0.0330</td>
+<td align="right">+0.0521</td>
+</tr>
+<tr>
+<td>その95% bootstrap区間</td>
+<td align="right">[+0.007, +0.059]</td>
+<td align="right">[+0.025, +0.079]</td>
+</tr>
+<tr>
+<td>重複除外後の調整済み差</td>
+<td align="right">+0.0294</td>
+<td align="right">+0.0518</td>
+</tr>
+</tbody></table>
+<p>報告値はSections 5.1–5.3とAppendix Kの本文から再構成。組成調整前後は別の指標なので、後者が大きいことを単純な予測精度上昇とは解釈しない。bootstrapはtestタンパク質の標本変動であり、事前学習run間の不確実性は含まない。human_cellでは調整後のattention +0.0927に対しCNN +0.0012、重複除外でattentionが+0.1744へ変わるため、著者は頑健な再現とは数えていない。mixedでは調整後の改善が残らない。[1]</p>
+<h3>v2の転移結果</h3>
+<table>
+<thead>
+<tr>
+<th>タスク・指標（高いほどよい）</th>
+<th align="right">fieldなし</th>
+<th align="right">fieldあり</th>
+<th align="right">ESM-2</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAID AUC-ROC</td>
+<td align="right">0.73</td>
+<td align="right">0.76</td>
+<td align="right">0.98</td>
+</tr>
+<tr>
+<td>CAID MCC</td>
+<td align="right">0.31</td>
+<td align="right">0.37</td>
+<td align="right">0.83</td>
+</tr>
+<tr>
+<td>Cross-species PPI AUPRC</td>
+<td align="right">0.304※</td>
+<td align="right">0.391</td>
+<td align="right">本ノートでは未採録</td>
+</tr>
+<tr>
+<td>Virus–human PPI AUPRC</td>
+<td align="right">0.584※</td>
+<td align="right">0.666</td>
+<td align="right">本ノートでは未採録</td>
+</tr>
+<tr>
+<td>MHC I Spearman</td>
+<td align="right">未報告</td>
+<td align="right">0.757</td>
+<td align="right">0.639</td>
+</tr>
+<tr>
+<td>MHC II Spearman</td>
+<td align="right">未報告</td>
+<td align="right">0.613</td>
+<td align="right">0.517</td>
+</tr>
+</tbody></table>
+<p>※control値は本文のfield値と差（+0.087、+0.082）から算出した表示値。原表の精密値を直接転記したものではない。Bernett PPIでは両条件ともchance近傍で差は有意義ではない。MHCはfieldあり対ESM-2の比較であり、fieldなし対照との差は未報告。[1, Sections 5.5–5.7]</p>
+<p><img src="assets/20261129_BioT/results.svg" alt="humanの組成調整後の改善とMHCの異なる比較設計"></p>
+<p>原論文Table 2・5の関連本文を参考にした独自の要約図（原図の転載ではない）。<a href="https://www.biorxiv.org/content/10.64898/2026.11.09.765464v2.full">出典v2</a>。左はfield追加の効果、右は別モデル間の比較であり、因果的な主張の強さが異なる。</p>
+<p>CAIDのpaired bootstrap 2,000回では、ΔAUC-ROCの中央値+0.035、95%区間約[+0.007,+0.065]、ΔMCCは+0.054、約[+0.010,+0.102]。丸めた0.76−0.73とbootstrap中央値は同じ数値とは限らない。MHCの改善幅は+0.118と+0.096だが、「600倍小さいモデルがあらゆるタスクでESMを超える」という結論ではない。MeltomeやCAIDの絶対性能には大きな差が残る。[1]</p>
+<p>場そのものの再構成はAppendix Jで評価される。400 held-outタンパク質で記述子距離（低いほどよい）はdecoder 0.8937、3-mer lookup 0.9335、window ridge 0.9349。単純な語彙lookupを超えるが、高精細な場を復元したとはいえず、同じheld-out集合をcheckpoint選択にも使っている。</p>
+</section><section id="s5"><h2>重要なFigure/Table</h2><h3>Figure 1 — 教師としての物理場と対照実験</h3>
+<ul>
+<li>示す内容: 配列・構造・場の関係、および共通encoderとfield専用decoder。</li>
+<li>読み取り方: field経路は学習時のみ。下流probeは両条件とも同じ種類のencoder出力を読む。</li>
+<li>主要点: 3-mer、幅64、33³場。fieldの有無を切る設計が主張の根拠となる。</li>
+<li>重要性: 「推論時も構造を入力するモデル」という誤解を防ぐ。</li>
+<li>Markdown/HTML: 両方とも独自フロー図。公式GitHub掲載のoverview図も目視確認。</li>
+<li>出典: <a href="https://www.biorxiv.org/content/10.64898/2026.11.09.765464v2.full#F1">Figure 1</a>。原論文のCC BY-NC 4.0を確認済み。</li>
+</ul>
+<h3>Table 2 — 組成を取り除いたfield追加効果</h3>
+<ul>
+<li>示す内容: ジペプチド組成を調整したpartial Spearmanの差と95%区間。</li>
+<li>読み取り方: 差の区間が0をまたぐか、異なるheadで一致するかを見る。</li>
+<li>主要点: human attention +0.0521、CNN +0.0330。mixedには頑健な改善なし。</li>
+<li>重要性: 荷電残基の量など単純な組成だけを覚えた可能性に対する検証。</li>
+<li>Markdown/HTML: 本文の報告値に基づく独自表・区間図。原表画像は未取得。</li>
+<li>出典: <a href="https://www.biorxiv.org/content/10.64898/2026.11.09.765464v2.full#T2">Table 2とSection 5.2</a>。原論文ライセンス確認済み、CC BY-NC 4.0。</li>
+</ul>
+<h3>Figure 4 — 天然変性とPPIへの転移</h3>
+<ul>
+<li>示す内容: pretraining overlap、CAID性能、PPIの3条件。</li>
+<li>読み取り方: BioT内のfield有無と、大型モデル・既存専用手法との比較を区別する。</li>
+<li>主要点: CAID 0.73→0.76 AUC-ROC、PPIは3条件中2条件で改善。Bernettは改善根拠にならない。</li>
+<li>重要性: 物性表現の転移可能性と、タスク依存性を同時に示す。</li>
+<li>Markdown/HTML: 上記独自要約表と説明、原図リンク。原図自体は未取得。</li>
+<li>出典: <a href="https://www.biorxiv.org/content/10.64898/2026.11.09.765464v2.full#F4">Figure 4</a>。原論文ライセンス確認済み、CC BY-NC 4.0。</li>
+</ul>
+</section><section id="s6"><h2>抗体研究・創薬への意味</h2><p><strong>本ノートの考察:</strong> 抗体の表面電荷、安定性、抗原との相補性を、配列のみで扱うモデルに学ばせる設計として参考になる。ただし本論文は抗体のCDR変異、親和性、凝集、発現、ヒト化を直接検証していない。MHC結合も抗体–抗原結合とは別の分子認識である。抗体へ応用するなら、抗体系列・抗原・測定条件を分けた評価で、field有無の同規模対照と比較したい。</p>
+</section><section id="s7"><h2>限界と注意点</h2><p><strong>著者の限界:</strong> 事前学習runは各条件1回。field内容と一般的正則化を分けるshuffle教師・原子密度教師の対照がない。human特有の改善にはコーパスのヒト偏重（18.1%）も説明候補となる。場の極性と残基間の相対方向の拘束が弱く、3-mer長も固定。前処理・コーパス未公開で事前学習の完全再現ができない。[1, Section 6]</p>
+<p><strong>本ノートの考察:</strong> MHCの高い性能は興味深いが、データ由来、件数、分割、fieldなし対照が不足し、最も強い因果的証拠にはできない。ESMの事前学習への露出割合だけで性能差の原因を断定することもできない。パラメータ数は小さい一方、場生成と4×H100・80 epochsの負担があるため、計算全体が600倍安いことは示されていない。査読前のv2として、将来の改訂と再現実験を追う価値がある。</p>
+</section><section id="s8"><h2>Code / License / Weights</h2><ul>
+<li>コード公開: あり。実装種別: 公式。GitHub確認: 確認済み。</li>
+<li>GitHub URL: <a href="https://github.com/patjiang/Biophysical-Transformer">patjiang/Biophysical-Transformer</a>。確認commit <code>90afc7d6a390f00bf5db558061639e235dfc4804</code>。</li>
+<li>GitHub以外のコードURL: 見つからず。</li>
+<li>リポジトリのライセンス: MIT。確認元: <a href="https://github.com/patjiang/Biophysical-Transformer/blob/main/LICENSE">LICENSE</a>。論文のCC BY-NC 4.0とは別。</li>
+<li>Hugging Face URL: BioT自身のmodel/datasetは見つからず。種別: 該当なし。PPIデータの配布元としてREADMEが<a href="https://huggingface.co/danliu1226">danliu1226</a>を案内しているが、BioT重みの配布先ではない。</li>
+<li>モデル重み・チェックポイント公開: あり。<a href="https://github.com/patjiang/Biophysical-Transformer/tree/main/checkpoints">checkpoints</a>に<code>BioT_voxel_s0.safetensors</code>（epoch 75）と<code>BioT_novox_s0.safetensors</code>（epoch 79）。tree上で各11,747,948 bytesを確認。ロードによる検証は未実施。Releasesは空。</li>
+<li>データセット公開: 下流benchmarkは公開、BioT事前学習場コーパスは未公開・準備中。データセットURL: <a href="https://github.com/J-SNACKKB/FLIP">FLIP</a>、<a href="https://github.com/patjiang/Biophysical-Transformer/tree/main/tests/idr_bench">CAID実行手順</a>、<a href="https://github.com/patjiang/Biophysical-Transformer/tree/main/tests/ppi_bench">PPI実行手順</a>。事前学習場の公開URLは未確定。</li>
+<li>再現性メモ: 重みからの下流評価と、APBS教師を作って最初から学習する再現は別。後者は前処理・設定・コーパス不足で再現できない。MHC専用スクリプトは今回のtreeでは見つからず、本文のデータ記述も不足する。[1–3]</li>
+</ul>
+<p>READMEは「checkpoint以降を再現可能」とするが、overlap auditはコーパスを要求する。READMEが同梱とする<code>overlap_audit/</code>は確認したtreeには見当たらない。また実行例の<code>run_all_ppi.sh</code>と実ファイル<code>runall_ppi.sh</code>などの名前の差がある。実行前に現物を確認すべきで、今回は学習・推論を実行していない。[2,3]</p>
+</section><section id="s9"><h2>この論文を読む上での前提知識</h2><ul>
+<li>Poisson–Boltzmann方程式: 電荷と溶媒・イオンの条件から静電ポテンシャルを求める連続体近似。</li>
+<li>球面調和関数: 球面上の角度依存性を次数別に表す基底。ここでは向きによらない比較に用いる。</li>
+<li>不変／等変: 入力を回したとき値が変わらない／出力も対応して回る性質。両者を区別する。</li>
+<li>補助学習・帰納バイアス: 本来の下流ラベルとは別の課題で、表現が学びやすい性質を指定すること。</li>
+<li>Frozen probe: encoderを更新せず、その表現の上に小さい予測器だけを学習する評価。</li>
+<li>Partial Spearman: 組成などで説明される成分を除いた後の順位相関。通常のSpearmanとは別の指標。</li>
+</ul>
+</section><section id="s10"><h2>今回この1報を選んだ理由</h2><p>ユーザー指定のv2を、新着のタンパク質表現学習研究として採用した。物理シミュレーションの教師を配列モデルへ移す設計、同規模対照、組成調整、否定的結果を一緒に学べる。本文・考察・図・出典をこの論文専用にまとめた。</p>
+</section><section id="s11"><h2>読む優先度</h2><p><strong>High。</strong> 物理的な教師をPLMに与える研究設計を学ぶ価値が高い。すぐに抗体予測へ使える完成モデルというより、再現性と因果的な比較を吟味しながら読む研究である。</p>
+</section><section id="s12"><h2>自分用メモ</h2><ul>
+<li>humanのpaired評価を両checkpointで再現し、head seedとpretraining seedを分けて記録する。</li>
+<li>shuffle場・原子密度・静電場の3条件を同じ勾配規模で比べたい。</li>
+<li>MHCデータと実装の公開、事前学習コーパス公開を追う。</li>
+<li>関連して読む: APBS、SOAP、METL、ESM、FLIP。実装入口は<code>src/eval_utils.py</code>と<code>tests/flip_meltome.py</code>。</li>
+</ul>
+</section><section id="s13"><h2>書誌情報</h2><ul>
+<li>URL/DOI: <a href="https://www.biorxiv.org/content/10.64898/2026.11.09.765464v2.full">指定v2全文</a>／<a href="https://doi.org/10.64898/2026.11.09.765464">10.64898/2026.11.09.765464</a>。</li>
+<li>公開日/更新日: v2は2026-11-14公開。DOI文字列の日付と公開日を区別する。</li>
+<li>著者・所属: Patrick Jiang（Mayo Clinic Comprehensive Cancer Center、ASU Biodesign Institute）、Abhishek Singharoy（ASU Biodesign Institute）。</li>
+<li>掲載: bioRxiv、査読前プレプリント。今回の対象はv2。</li>
+<li>リサーチ日: 2026-11-29（日本時間）。分類: 新着／モデル起点。</li>
+</ul>
+</section><section id="s14"><h2>関連キーワード</h2><p>[[タンパク質言語モデル]] / [[静電ポテンシャル]] / [[物理情報学習]] / [[回転不変表現]] / [[熱安定性]] / [[MHC結合予測]]</p>
+</section><section id="s15"><h2>検索ログ</h2><p>2026-11-29。クエリはDOI、論文名、<code>&quot;Biophysical Transformer&quot; github Jiang</code>、<code>site:huggingface.co &quot;Biophysical-Transformer&quot;</code>。検索結果にはv1要約があったため、最終的な内容は指定v2本文を優先した。bioRxivの全文HTML、そこに含まれるAppendices A–O、全Figure/Tableのキャプションを確認。独立PDFは取得していない。Table 1/2/5の展開取得は429、Table 4は画像参照が解決せず、本文に記載された数値だけを採録した。原図ファイル取得も失敗したため、公式GitHubのoverview画像を目視確認し、納品図は独自要約とした。未取得の表の全行を確認済みとは扱わない。</p>
+<p>公式GitHubのREADME、LICENSE、再帰tree、PPI README、Releasesを確認。checkpoint2個を確認し、Hugging FaceにBioT名の公式model/datasetは見つからなかった。コーパスについては論文とREADMEとも公開準備中であり、架空の配布URLを補わない。候補は指定1報のみ、新着枠として採用。</p>
+<h3>出典</h3>
+<ol>
+<li><a href="https://www.biorxiv.org/content/10.64898/2026.11.09.765464v2.full">Jiang &amp; Singharoy, bioRxiv v2本文・補足</a>。2026-11-14公開。</li>
+<li><a href="https://github.com/patjiang/Biophysical-Transformer/blob/main/README.md">公式README</a>／<a href="https://github.com/patjiang/Biophysical-Transformer/blob/main/LICENSE">LICENSE</a>。</li>
+<li><a href="https://github.com/patjiang/Biophysical-Transformer">公式repository</a>／<a href="https://github.com/patjiang/Biophysical-Transformer/tree/main/checkpoints">checkpoints</a>／<a href="https://github.com/patjiang/Biophysical-Transformer/blob/main/tests/ppi_bench/README.md">PPI README</a>／<a href="https://github.com/patjiang/Biophysical-Transformer/releases">Releases</a>。</li>
+</ol>
+</section></main><footer>この論文専用の精読ノート。図は独自要約。確認範囲・未取得の表・再現性の制約は本文と検索ログに記載。</footer></body></html>
