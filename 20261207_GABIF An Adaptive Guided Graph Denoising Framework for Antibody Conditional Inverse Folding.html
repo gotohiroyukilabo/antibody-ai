@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GABIF - 抗体条件付き逆フォールディング精読ノート</title>
+<style>
+:root{--ink:#172b35;--muted:#58707a;--paper:#f4f7f5;--card:#fff;--nav:#12333b;--teal:#157a74;--blue:#3c66a4;--gold:#c28b2c;--coral:#b9544d;--line:#d5e0dc;--soft:#e8f2ef}
+*{box-sizing:border-box}html{scroll-behavior:smooth;max-width:100%;overflow-x:hidden}body{margin:0;max-width:100%;overflow-x:hidden;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif;line-height:1.75;font-size:17px}
+a{color:#0c6971;text-underline-offset:3px}header{background:linear-gradient(135deg,#102e36,#17434a 60%,#1c5655);color:#fff;padding:62px max(24px,calc((100vw - 1120px)/2)) 48px}header a{color:#d7fff8}h1{max-width:980px;font-size:clamp(34px,5vw,62px);line-height:1.08;margin:.18em 0}.eyebrow{letter-spacing:.16em;font-weight:800;color:#8ee3d2;font-size:13px}.lead{max-width:900px;font-size:clamp(18px,2vw,24px);line-height:1.55}.badge{display:inline-block;border:1px solid #80bfb7;border-radius:999px;padding:5px 11px;margin:4px 5px 4px 0;font-size:14px;background:#ffffff12}
+main{max-width:1120px;margin:auto;padding:0 22px 60px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:-28px 0 26px}.card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--teal);border-radius:16px;padding:20px;box-shadow:0 8px 24px #12333b12}.card b{display:block;font-size:27px;color:var(--nav);line-height:1.15;margin-bottom:6px}.card p{margin:0;color:var(--muted);font-size:15px}
+nav{position:sticky;top:0;z-index:5;background:#f4f7f5eb;backdrop-filter:blur(8px);padding:13px 0;border-bottom:1px solid var(--line);overflow:auto;white-space:nowrap}nav a{display:inline-block;margin-right:15px;font-size:14px;font-weight:700;text-decoration:none}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:34px 38px;margin:22px 0}h2{font-size:29px;line-height:1.25;margin:0 0 17px;color:var(--nav)}h3{font-size:21px;line-height:1.35;margin-top:28px}.kicker{color:var(--teal);font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.note,.warn,.good{padding:17px 20px;border-radius:12px;margin:18px 0}.note{background:#eef4fa;border-left:5px solid var(--blue)}.warn{background:#fff2ef;border-left:5px solid var(--coral)}.good{background:#eaf6f1;border-left:5px solid var(--teal)}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}th{background:var(--nav);color:#fff;text-align:left}th,td{padding:11px 10px;border:1px solid var(--line);vertical-align:top}tbody tr:nth-child(even){background:#f7faf9}.num{text-align:right;font-variant-numeric:tabular-nums}.best{font-weight:800;color:#08635d}
+.flow{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr;gap:10px;align-items:stretch;margin:22px 0}.step{min-width:0;overflow-wrap:anywhere;border:1px solid #b8ceca;border-radius:14px;padding:17px;background:var(--soft);min-height:125px}.step strong{display:block;color:var(--nav);font-size:18px}.arrow{align-self:center;text-align:center;font-size:27px;color:var(--teal);font-weight:900}.branch{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.branch>div{min-width:0;overflow-wrap:anywhere;border:1px dashed #9bbdb7;border-radius:12px;padding:14px;background:#fff}
+.barset{display:grid;gap:12px;margin:18px 0}.barrow{display:grid;grid-template-columns:120px 1fr 58px;gap:10px;align-items:center;font-size:14px}.track{height:24px;background:#e6ecea;border-radius:999px;overflow:hidden}.bar{height:100%;border-radius:999px;background:var(--teal)}.bar.alt{background:var(--blue)}.bar.gold{background:var(--gold)}.bar.coral{background:var(--coral)}.barval{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.trade{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.trade article{padding:18px;border:1px solid var(--line);border-radius:14px;background:#f8fbfa}.trade h3{margin:0 0 8px;font-size:18px}.metric{font-size:25px;font-weight:800;color:var(--teal)}.down{color:var(--coral)}ul{padding-left:1.25em}code{background:#e9efed;padding:.12em .35em;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}.small{font-size:14px;color:var(--muted)}.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}.figure{border:1px solid var(--line);border-radius:15px;padding:20px;margin:18px 0}.figure figcaption{margin-top:12px;color:var(--muted);font-size:14px}footer{max-width:1120px;margin:auto;padding:10px 22px 50px;color:var(--muted)}
+@media(max-width:850px){.cards{grid-template-columns:1fr 1fr}.flow,.branch{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}.trade{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}.cols>*{min-width:0}section{padding:27px 24px}.barrow{grid-template-columns:92px 1fr 50px}}
+@media(max-width:520px){body{font-size:16px}header{padding:38px 20px}header p{overflow-wrap:anywhere}.cards,.trade{grid-template-columns:1fr}.cards{margin-top:-18px}main{padding:0 12px 40px}section{padding:23px 16px;margin:14px 0;overflow:hidden}h2{font-size:24px;overflow-wrap:anywhere}.figure{padding:14px 10px}table{font-size:12px;display:block;max-width:100%;overflow-x:auto}th,td{padding:8px 6px}.barrow{grid-template-columns:78px 1fr 45px;font-size:12px}}
+@media print{@page{size:A4;margin:14mm}body{background:#fff;font-size:10pt}header{padding:0 0 15px;background:#fff;color:var(--ink)}header a{color:var(--ink)}.eyebrow{color:var(--teal)}.badge{border-color:#777}.cards{margin:10px 0;grid-template-columns:1fr 1fr}.card{box-shadow:none;padding:12px}nav{display:none}main{padding:0;max-width:none}section{border:0;border-radius:0;margin:8px 0;padding:9px 0}h1{font-size:25pt}.kicker{break-after:avoid-page}.kicker+h2{break-before:avoid-page}h2{font-size:18pt;break-after:avoid-page}h3{break-after:avoid-page}.flow,.trade,.figure,table,.card,.note,.warn,.good{break-inside:avoid}a{color:inherit}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">DAILY RESEARCH · 2026-12-07</div>
+  <h1>GABIF</h1>
+  <p class="lead">構造条件付き抗体配列生成へ、親和性予測器の勾配を最後のdenoise stepだけ加える。重要なのは「WT超え」ではなく、誘導強度と構造保持のtrade-offである。</p>
+  <p><span class="badge">2026 · arXiv v1</span><span class="badge">新着・モデル起点</span><span class="badge">離散拡散</span><span class="badge">読む優先度 High</span></p>
+  <p><a href="https://arxiv.org/abs/2611.29935">原論文 →</a>　<a href="20261207_GABIF%20An%20Adaptive%20Guided%20Graph%20Denoising%20Framework%20for%20Antibody%20Conditional%20Inverse%20Folding.md">Markdown精読ノート →</a></p>
+</header>
+<main>
+<div class="cards" aria-label="この論文の要点">
+  <article class="card"><b>3,377</b><p>SAbDab由来ユニークPDB IDで抗体fine-tune。</p></article>
+  <article class="card"><b>59 × 6 CDR</b><p>SAb-23H2-Abで各CDRを10本ずつ再設計。</p></article>
+  <article class="card"><b>-0.005</b><p>final-step guidanceの内部ΔpKa。低いほどよい。</p></article>
+  <article class="card"><b>WT超えではない</b><p>独立AlphaBindでもGABIF分布はWT線より悪い。</p></article>
+</div>
+<nav aria-label="目次"><a href="#background">背景</a><a href="#idea">コアアイデア</a><a href="#method">手法</a><a href="#data">データ</a><a href="#results">結果</a><a href="#figures">Figure/Table</a><a href="#meaning">創薬への意味</a><a href="#limits">限界</a><a href="#code">Code/Weights</a><a href="#basics">前提知識</a><a href="#next">次に試すこと</a><a href="#sources">検索ログ・出典</a></nav>
+
+<section id="background">
+  <div class="kicker">Problem</div><h2>天然らしさから、目的物性へ</h2>
+  <p>逆フォールディングは、与えた三次元骨格に適合する配列を作る。抗体ではframeworkを保つだけでなく、CDRの多様性、抗原との界面、親和性、特異性、developabilityが必要になる。既存モデルがnative sequence recoveryを主目的にすると、天然抗体らしいが目的物性を改善しない候補を大量に作りうる。</p>
+  <p>通常は生成後に別oracleでscreenする。GABIFはProAffinity-GNNの勾配をreverse diffusionへ入れ、生成中に親和性の方向へ配列を寄せる。ただしoracleが高noise配列を正しく評価できなければ、誘導は構造を壊す。そこで著者は最後の1段だけguideを使う。</p>
+  <div class="note"><strong>読みの軸:</strong> この論文は「高親和性抗体を実験で発見した研究」ではない。property predictorをいつ生成器へ接続すれば、構造を保ちながら予測propertyを動かせるかを調べたin silico研究である。</div>
+</section>
+
+<section id="idea">
+  <div class="kicker">Core idea</div><h2>二つのgraph networkを、最終stepで合流</h2>
+  <figure class="figure">
+    <div class="flow">
+      <div class="step"><strong>1 · 入力</strong>IMGT番号付き抗体-抗原PDB。H/L/抗原鎖、骨格座標、残基属性、接触edge。</div><div class="arrow">→</div>
+      <div class="step"><strong>2 · 離散拡散</strong>指定CDRのone-hot amino acidを一様noiseへ。EGNNで骨格条件付きdenoise。</div><div class="arrow">→</div>
+      <div class="step"><strong>3 · final-step guidance</strong>ProAffinity-GNNの勾配を配列遷移確率へ合成し、変異配列を出力。</div>
+    </div>
+    <div class="branch"><div><strong>Generator</strong><br>GraDe-IF由来EGNN + D3PM + DDIM。500 timesteps、step size 50。</div><div><strong>Regressor</strong><br>分子内/分子間graph + ESM-2 650M。guidance scale α=300。</div></div>
+    <figcaption>原論文Figure 1・2を参考にした独自要約図。原図の転載ではない。guideは全stepではなく低noiseの最終段に限定する。</figcaption>
+  </figure>
+  <p>コードでは親和性誤差のgradientをsoftmaxで重みにし、無誘導の遷移確率へ掛けて再正規化する。full-step guidanceは親和性oracleを強く下げるが、初期noiseを誤評価して構造指標を悪化させた。final-stepは誘導量を抑え、構造とのbalanceを取る。</p>
+</section>
+
+<section id="method">
+  <div class="kicker">Method</div><h2>入力・学習・推論</h2>
+  <div class="cols">
+    <div><h3>生成器</h3><ul><li>入力: residue graph、固定backbone、redesign mask。</li><li>出力: H/Lの指定領域を変えた配列。</li><li>表現: one-hot AA、3D座標、物理化学属性、距離edge。</li><li>学習: CATH事前学習GraDe-IFをSAbDabでfine-tune。</li><li>目的: native AA分布のcross-entropy / 離散拡散。</li></ul></div>
+    <div><h3>親和性guide</h3><ul><li>入力: H/L/抗原FASTAと分子内・分子間graph。</li><li>ProAffinity-GNNを親和性付き>700 complexesで抗体向けに学習。</li><li>予測とtargetのMSE gradientをAA確率へ戻す。</li><li>採用版は最後のdenoise遷移だけで利用。</li><li>独立judgeはHER2専用AlphaBind。</li></ul></div>
+  </div>
+  <div class="warn"><strong>実装設定の不一致:</strong> READMEはlr 1e-4 / wd 1e-2、src/train.shは5e-4 / 1e-5。CLIのsample既定値は50だがhelpはdefault 10と書く。論文評価は各CDR 10本。</div>
+</section>
+
+<section id="data">
+  <div class="kicker">Data &amp; evaluation</div><h2>評価は三層。親和性はHER2一標的</h2>
+  <table><thead><tr><th>段階</th><th>規模</th><th>目的と注意</th></tr></thead><tbody>
+    <tr><td>GABIF fine-tune</td><td>3,377 unique PDB IDs</td><td>SAbDabで抗体配列-構造関係を学ぶ。</td></tr>
+    <tr><td>regressor</td><td>&gt;700 affinity complexes</td><td>ProAffinity-GNNを抗体向けに調整。</td></tr>
+    <tr><td>6 CDR benchmark</td><td>59 complexes × 各10 mutants</td><td>AntiFold / DiffAb / IgGMと比較。</td></tr>
+    <tr><td>構造評価</td><td>残数未記載</td><td>AlphaFold3。WT lDDT &gt;0.8だけを保持。</td></tr>
+    <tr><td>親和性judge</td><td>HER2 DMS &gt;36,000</td><td>1n8z H3の各モデル50 mutants。抗原横断ではない。</td></tr>
+  </tbody></table>
+  <h3>公開splitの再集計</h3>
+  <table><thead><tr><th>split</th><th class="num">list長</th><th class="num">unique PDB ID</th></tr></thead><tbody>
+    <tr><td>train</td><td class="num">3,416</td><td class="num">2,831</td></tr><tr><td>valid</td><td class="num">197</td><td class="num">197</td></tr><tr><td>test</td><td class="num">566</td><td class="num">507</td></tr>
+  </tbody></table>
+  <p>train-test overlapは0だが、train-validは80、valid-testは78 PDB IDs。1 PDB内の別complex/chainである可能性は残るものの、PDB ID単位のvalidation独立性はない。論文が主張する「GABIF学習と59件benchmarkの非重複」と、このartifactの内部overlapは別問題である。</p>
+</section>
+
+<section id="results">
+  <div class="kicker">Results</div><h2>最良は指標ごとに違う</h2>
+  <table><thead><tr><th>指標</th><th class="num">GABIF</th><th class="num">AntiFold</th><th class="num">DiffAb</th><th class="num">IgGM</th></tr></thead><tbody>
+    <tr><td>CAAR ↑</td><td class="num">0.668</td><td class="num best">0.723</td><td class="num">0.677</td><td class="num">0.603</td></tr>
+    <tr><td>MSR ↑</td><td class="num best">0.883</td><td class="num">0.837</td><td class="num">0.830</td><td class="num best">0.883</td></tr>
+    <tr><td>RMSD ↓</td><td class="num best">12.226</td><td class="num">12.815</td><td class="num">12.957</td><td class="num">12.659</td></tr>
+    <tr><td>TM-score ↑</td><td class="num best">0.753</td><td class="num">0.750</td><td class="num">0.746</td><td class="num">0.745</td></tr>
+    <tr><td>lDDT ↑</td><td class="num">0.837</td><td class="num best">0.840</td><td class="num best">0.840</td><td class="num">0.835</td></tr>
+    <tr><td>DockQ ↑</td><td class="num">0.580</td><td class="num best">0.586</td><td class="num">0.582</td><td class="num">0.566</td></tr>
+  </tbody></table>
+  <p>CAARではAntiFold、構造global指標ではGABIF、interfaceのDockQではAntiFoldが最良。GABIFはnative recoveryの勝者ではなく、新しい変異を作るMSRと構造保持のbalanceを狙う。RMSDはWTのAlphaFold3予測でも10.043 Åあり、絶対値は慎重に読む。</p>
+  <figure class="figure"><h3>CAAR - 高いほどnativeに近い</h3><div class="barset">
+    <div class="barrow"><span>GABIF</span><div class="track"><div class="bar" style="width:66.8%"></div></div><span class="barval">0.668</span></div>
+    <div class="barrow"><span>AntiFold</span><div class="track"><div class="bar alt" style="width:72.3%"></div></div><span class="barval">0.723</span></div>
+    <div class="barrow"><span>DiffAb</span><div class="track"><div class="bar gold" style="width:67.7%"></div></div><span class="barval">0.677</span></div>
+    <div class="barrow"><span>IgGM</span><div class="track"><div class="bar coral" style="width:60.3%"></div></div><span class="barval">0.603</span></div>
+  </div><figcaption>原論文Table 1の報告値を独自bar chartに再構成。CAARだけで生成性能全体を判定しない。</figcaption></figure>
+
+  <h3>guidance ablation: 親和性を押しすぎると構造が崩れる</h3>
+  <div class="trade">
+    <article><h3>Original</h3><div class="metric down">+0.016</div><p>ΔpKa ↓</p><div class="metric">12.519</div><p>RMSD ↓</p></article>
+    <article><h3>Fine-tune</h3><div class="metric down">+0.004</div><p>ΔpKa ↓</p><div class="metric">12.458</div><p>RMSD ↓</p></article>
+    <article style="border:2px solid var(--teal)"><h3>Final step</h3><div class="metric">-0.005</div><p>ΔpKa ↓</p><div class="metric">12.226</div><p>RMSD ↓ · 最良</p></article>
+    <article><h3>Full step</h3><div class="metric">-0.010</div><p>ΔpKa ↓ · 最良</p><div class="metric down">12.735</div><p>RMSD ↓ · 悪化</p></article>
+  </div>
+  <div class="warn"><strong>独立AlphaBindの結論:</strong> GABIFはDMS群・AntiFold群より低いtransformed Kdだが、WT赤線より高い。guideの相対効果は支持されても、WTより高親和性の設計を示したわけではない。wet-lab測定は0件。</div>
+</section>
+
+<section id="figures">
+  <div class="kicker">Key figures</div><h2>重要なFigure / Tableの読み方</h2>
+  <h3>Figure 2 · 二枝architecture</h3><p>EGNN denoiserが構造条件付き配列確率、ProAffinity-GNNが親和性gradientを出す。上の独自フローで再構成。α=300、step size 50。生成後rankingではなく、生成遷移そのものを変える点が重要。</p>
+  <h3>Table 1 · fidelity-diversity-structure</h3><p>59 complexes、6 CDR、各10 mutants。CAAR/MSRと4構造指標は同じ順位にならない。GABIFの主張を「全指標SOTA」とまとめず、RMSD/TM-scoreは最良、CAAR/DockQは最良でないと読む。</p>
+  <h3>Figure 3 / C1 + Table 2 · WT線とtrade-off</h3><p>transformed KdとΔpKaはいずれも低いほど良い。guideを強めるほどoracleは改善するが、WT超えではなく、full-stepは構造を悪化させる。これが論文の最も実務的な結果である。</p>
+  <p class="small">出典: <a href="https://arxiv.org/pdf/2611.29935#page=8">PDF p.8-14</a>。arXiv APIに明示CC licenseがなく再利用条件を確認できないため、原図・原表画像は転載せず、事実と報告値から独自構成した。</p>
+</section>
+
+<section id="meaning">
+  <div class="kicker">Why it matters</div><h2>抗体創薬への意味</h2>
+  <p>生成器を天然分布の模倣から目的関数付き最適化へ変える設計パターンは、親和性以外にもaggregation、viscosity、polyspecificity、immunogenicityへ展開できる。固定骨格上の部分CDR redesignなので、既存leadの局所最適化や、構造仮説を保ったlibrary生成に接続しやすい。</p>
+  <p>ただし実用化には、複数oracleのensemble、uncertainty penalty、WT近傍制約、developability filter、実験active learningが必要である。単一oracleを強く最適化すると、予測器の盲点を使う配列へ進む可能性がある。</p>
+</section>
+
+<section id="limits">
+  <div class="kicker">Caveats</div><h2>限界と注意点</h2>
+  <ul><li>全結果がin silico。実測親和性、発現、安定性、機能は未評価。</li><li>独立judgeでもGABIFはWTより悪い。改善はDMS/無誘導との相対比較。</li><li>HER2 1n8zのH3だけで、抗原横断の親和性汎化ではない。</li><li>WT lDDT &gt;0.8でfilter後の母数が不明。confidence intervalもない。</li><li>他baselineの学習データ重複を同じ基準で除けていない。</li><li>公開splitはtrain-valid 80、valid-test 78 PDB ID overlap。</li><li>全体RMSDはWTでも10.043 Å。局所CDR誤差と複合体配置を分けにくい。</li><li>repositoryはlicense未記載。公開と利用許諾は別。</li></ul>
+</section>
+
+<section id="code">
+  <div class="kicker">Reproducibility</div><h2>Code / License / Weights</h2>
+  <table><tbody>
+    <tr><th>公式コード</th><td><a href="https://github.com/Mintanxon/GABIF">Mintanxon/GABIF</a>、確認main e938451、74 tree entries、Releases 0。</td></tr>
+    <tr><th>License</th><td><strong>未記載</strong>。LICENSE、README license節、GitHub metadataのいずれにもなし。</td></tr>
+    <tr><th>GABIF重み</th><td><a href="https://github.com/Mintanxon/GABIF/tree/main/diffusion/results/weight">3件</a>。抗体fine-tuned BLOSUM_3M_small_antibody.ptは約59 MB。</td></tr>
+    <tr><th>Guide重み</th><td><a href="https://github.com/Mintanxon/GABIF/blob/main/diffusion/antibody/model_antibody.pkl">model_antibody.pkl</a>、約27 MB。</td></tr>
+    <tr><th>Data</th><td>splitと1 demo構造はあり。全SAbDab、affinity一式、59 benchmark一式は同梱なし。</td></tr>
+    <tr><th>Hugging Face</th><td>公式model/datasetは見つからず。</td></tr>
+  </tbody></table>
+  <div class="warn"><strong>そのままでは詰まりやすい:</strong> READMEはenvironment.ymlだが実体はenvironment.yaml。CLI既定のUNIFORM_3M_small_antibody.ptは存在せず、実体はBLOSUM_3M_small_antibody.pt。environmentはaarch64 conda packageとx86_64 PyG wheel URLを混在。READMEとtrain.shの学習率・weight decayも不一致。</div>
+</section>
+
+<section id="basics">
+  <div class="kicker">Primer</div><h2>読む前の8概念</h2>
+  <div class="cols"><ul><li><strong>逆フォールディング:</strong> 骨格から配列を作る。</li><li><strong>CDR:</strong> 抗原認識を担う6 loop。</li><li><strong>D3PM:</strong> category遷移でAAをnoise化。</li><li><strong>EGNN:</strong> 回転・並進に整合するgraph network。</li></ul><ul><li><strong>Guidance:</strong> 外部predictorのgradientで生成を寄せる。</li><li><strong>CAAR/MSR:</strong> native回復と変異成功。</li><li><strong>DockQ等:</strong> interface/global/localを別々に測る。</li><li><strong>Kd:</strong> 低いほど強い結合。</li></ul></div>
+</section>
+
+<section id="next">
+  <div class="kicker">Next actions</div><h2>実装を触るなら</h2>
+  <ol><li>無誘導demoから開始し、model pathをBLOSUM_3M_small_antibody.ptへ明示する。</li><li>ProAffinity-GNN graph生成とESM-2 650Mを単独で検証してからguideをつなぐ。</li><li>公開splitをchain/complex単位へ展開し、PDB ID overlapの実体を確認する。</li><li>AlphaBind raw predictionとWT超え候補数を再集計する。</li><li>次にGraDe-IF、ProAffinity-GNN、AlphaBind、MIMOSAを読む。</li></ol>
+  <div class="good"><strong>今回この1報を選んだ理由:</strong> 11月23日公開の未収録新着で、property-guided generationをablation付きで学べる。コード・生成器重み・guide重み・splitが揃い、再現性の長所と穴を同時に検証できた。</div>
+</section>
+
+<section id="sources">
+  <div class="kicker">Audit trail</div><h2>検索ログと出典</h2>
+  <p>2026-12-07 JST。arXiv/bioRxiv/PubMed相当の新着検索とGitHub検索を行い、GABIF、MIMOSA、OFAntibody、TiDE-Ab、SANDAN、MDMADを候補化。前回memoryと索引を照合し、GABIF 1報だけを採用した。</p>
+  <p>公式PDF 19ページを取得し、全ページを120 dpi PNGへrender。Figure 1-3、Table 1-2、Algorithm 1、Appendix Figure C1を確認した。GitHubはtree/API、README、inference、denoiser、guide、environment、train script、Releasesを確認。一時cloneで重みサイズとsplit内部を検査した。Hugging Face公式APIのGABIF検索では関連公開なし。依存環境の構築と推論実行は未実施。</p>
+  <ol><li><a href="https://arxiv.org/abs/2611.29935">arXiv HTML</a> / <a href="https://arxiv.org/pdf/2611.29935">公式PDF</a></li><li><a href="https://github.com/Mintanxon/GABIF">公式GitHub</a> / <a href="https://github.com/Mintanxon/GABIF/blob/main/README.md">README</a> / <a href="https://github.com/Mintanxon/GABIF/tree/main/diffusion/results/weight">weights</a></li><li><a href="https://github.com/legendzzy/ProAffinity-GNN">ProAffinity-GNN</a> / <a href="https://opig.stats.ox.ac.uk/webapps/sabdab-sabpred/sabdab">SAbDab</a> / <a href="https://openreview.net/forum?id=zmmfsJpYcq">IgGM</a> / <a href="https://doi.org/10.1101/2024.11.11.622872">AlphaBind</a></li></ol>
+</section>
+</main>
+<footer>GABIF 精読ノート · 2026-12-07 · 独自図解。原論文Figureの転載なし。</footer>
+</body>
+</html>
