@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FLAb2｜AIは抗体developabilityを予測できるか</title>
+  <style>
+    :root{--ink:#18302d;--muted:#58706c;--paper:#f6f8f5;--card:#fff;--line:#d7e1dd;--teal:#12766e;--teal2:#0d5c56;--mint:#dff1eb;--gold:#b87816;--goldbg:#fff4dd;--red:#a84444;--redbg:#fff0ef;--blue:#3e6b8f;--bluebg:#eaf2f8;--shadow:0 12px 34px rgba(28,59,54,.08)}
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif;line-height:1.75;font-size:16px}
+    a{color:var(--teal2);text-underline-offset:3px} a:hover{color:var(--gold)}
+    .hero{background:linear-gradient(135deg,#0c3d39 0%,#146c63 58%,#2d8374 100%);color:#fff;padding:70px max(24px,calc((100vw - 1180px)/2)) 62px;position:relative;overflow:hidden}
+    .hero:after{content:"";position:absolute;width:460px;height:460px;border:1px solid rgba(255,255,255,.16);border-radius:50%;right:-120px;top:-220px;box-shadow:0 0 0 70px rgba(255,255,255,.04),0 0 0 140px rgba(255,255,255,.03)}
+    .kicker{font-size:.76rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#bfe7de;position:relative;z-index:1}.hero h1{font-size:clamp(2rem,5.2vw,4.1rem);line-height:1.06;margin:.45rem 0 1rem;max-width:980px;letter-spacing:-.035em;position:relative;z-index:1}.hero .dek{font-size:clamp(1.05rem,2vw,1.35rem);max-width:840px;color:#e3f1ed;position:relative;z-index:1}.badges{display:flex;gap:9px;flex-wrap:wrap;margin:24px 0;position:relative;z-index:1}.badge{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);padding:5px 10px;border-radius:999px;font-size:.82rem;font-weight:700}.hero a{color:#fff}.hero-link{display:inline-block;font-weight:800;position:relative;z-index:1}
+    .layout{display:grid;grid-template-columns:230px minmax(0,900px);gap:38px;max-width:1180px;margin:0 auto;padding:38px 24px 90px}.toc{position:sticky;top:20px;align-self:start;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}.toc strong{font-size:.77rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}.toc a{display:block;text-decoration:none;color:var(--muted);font-size:.86rem;padding:6px 0;border-bottom:1px solid #edf1ef}.toc a:last-child{border:0}.toc a:hover{color:var(--teal)}
+    main{min-width:0} section{scroll-margin-top:22px;margin-bottom:56px}.section-label{font-size:.74rem;font-weight:800;letter-spacing:.12em;color:var(--teal);text-transform:uppercase;margin-bottom:4px}h2{font-size:clamp(1.55rem,3vw,2.2rem);line-height:1.25;margin:.1rem 0 1.1rem;letter-spacing:-.02em}h3{font-size:1.18rem;margin:1.6rem 0 .6rem}p{margin:.65rem 0} .lead{font-size:1.08rem;color:#334d49}.muted{color:var(--muted);font-size:.9rem}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 6px 18px rgba(35,70,64,.04)}.card h3{margin:.1rem 0 .5rem}.metric{font-size:2.25rem;font-weight:850;letter-spacing:-.04em;color:var(--teal2);line-height:1}.metric small{font-size:.9rem;color:var(--muted);letter-spacing:0}.card p:last-child{margin-bottom:0}.icon{width:34px;height:34px;border-radius:10px;background:var(--mint);display:grid;place-items:center;font-weight:900;color:var(--teal);margin-bottom:12px}
+    .callout{border-left:5px solid var(--gold);background:var(--goldbg);padding:18px 20px;border-radius:4px 14px 14px 4px;margin:20px 0}.warning{border-left-color:var(--red);background:var(--redbg)}.positive{border-left-color:var(--teal);background:var(--mint)}
+    .flow{display:grid;grid-template-columns:1fr 44px 1fr 44px 1fr;align-items:stretch;gap:8px;margin:22px 0}.node{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}.node b{display:block;color:var(--teal2);margin-bottom:7px}.arrow{display:grid;place-items:center;color:var(--teal);font-size:1.65rem;font-weight:900}.flow.split{grid-template-columns:1fr 1fr}.branch{border-top:5px solid var(--teal)}.branch.gold{border-color:var(--gold)}
+    table{border-collapse:collapse;width:100%;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 15px rgba(35,70,64,.04)}th,td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{background:#e8f1ee;color:#264944;font-size:.84rem}tr:last-child td{border-bottom:0}.table-wrap{overflow-x:auto;border-radius:14px}
+    .bar-chart{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}.bar-row{display:grid;grid-template-columns:150px 1fr 48px;gap:12px;align-items:center;margin:11px 0}.track{height:17px;background:#edf1ef;border-radius:999px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--teal),#49a192);border-radius:999px}.fill.gold{background:linear-gradient(90deg,#d49737,var(--gold))}.fill.red{background:linear-gradient(90deg,#d17b74,var(--red))}.bar-label{font-size:.88rem}.bar-value{font-variant-numeric:tabular-nums;font-weight:800;color:var(--teal2)}
+    .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}.compare .panel{border-radius:16px;padding:22px;background:var(--redbg);border:1px solid #efd0cd}.compare .panel.good{background:var(--mint);border-color:#c4e2d9}.bigline{font-size:2.8rem;font-weight:900;line-height:1;color:var(--red)}.good .bigline{color:var(--teal)}
+    .spectrum{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:20px 0;border-radius:16px;overflow:hidden}.spectrum>div{padding:20px;min-height:156px}.spectrum .low{background:var(--bluebg)}.spectrum .mid{background:var(--goldbg)}.spectrum .high{background:var(--mint)}.spectrum b{display:block;font-size:1.25rem}.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#edf1ef;font-size:.76rem;font-weight:700;margin:2px}
+    ul{padding-left:1.25rem}li{margin:.35rem 0}.sources{font-size:.88rem}.sources li{word-break:break-word}.foot{border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:.87rem}
+    @media(max-width:900px){.layout{display:block}.toc{position:relative;top:auto;margin-bottom:36px}.grid.four{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:620px){body{font-size:15px}.hero{padding:48px 20px 42px}.layout{padding:24px 16px 60px}.grid,.grid.four,.compare,.flow.split,.spectrum{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg);height:28px}.bar-row{grid-template-columns:105px 1fr 42px;gap:8px}.card,.node{padding:16px}th,td{padding:9px 10px;min-width:115px}.hero h1{overflow-wrap:anywhere}}
+    @media print{body{background:#fff;font-size:10.5pt}.hero{background:#174f49!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:30px;color:#fff}.layout{display:block;max-width:none;padding:22px}.toc{display:none}section{margin-bottom:28px;break-before:auto}.card,.node,.bar-chart,.compare .panel,.callout,.table-wrap,.spectrum{break-inside:avoid;box-shadow:none}.grid.four{grid-template-columns:repeat(4,1fr)}a{color:#18302d;text-decoration:none}.hero a{color:#fff}h2{font-size:18pt}.hero h1{font-size:28pt}}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="kicker">AI × Antibody · Visual Paper Note · 2026-12-14</div>
+    <h1>FLAb2</h1>
+    <p class="dek">抗体AIはdevelopabilityを本当に予測しているのか。400万超の抗体・7物性・30モデルを横断すると、モデル規模より実験データ、万能scoreより物性別oracleが重要だった。</p>
+    <div class="badges"><span class="badge">Patterns 2026</span><span class="badge">Benchmark / Dataset</span><span class="badge">査読済み</span><span class="badge">読む優先度 High</span><span class="badge">CC BY 4.0</span></div>
+    <a class="hero-link" href="https://doi.org/10.1016/j.patter.2026.101713">DOI 10.1016/j.patter.2026.101713 ↗</a>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" aria-label="目次">
+      <strong>Contents</strong>
+      <a href="#takeaways">01 要点</a><a href="#problem">02 背景</a><a href="#method">03 手法</a><a href="#data">04 データと評価</a><a href="#results">05 主要結果</a><a href="#figures">06 Figure解読</a><a href="#meaning">07 創薬への意味</a><a href="#limits">08 限界</a><a href="#code">09 Code / License</a><a href="#knowledge">10 前提知識</a><a href="#next">11 次に試すこと</a><a href="#sources">12 検索ログ・出典</a>
+    </nav>
+
+    <main>
+      <section id="takeaways">
+        <div class="section-label">01 · Executive summary</div><h2>この論文の要点</h2>
+        <div class="grid four">
+          <article class="card"><div class="icon">D</div><div class="metric">4M+</div><h3>抗体測定</h3><p>32研究、7 developability領域。最大規模だが結合データへ大きく偏る。</p></article>
+          <article class="card"><div class="icon">×</div><div class="metric">80%</div><h3>有意相関なし</h3><p>zero-shotのモデル–dataset組合せの大半は統計的に有意でなかった。</p></article>
+          <article class="card"><div class="icon">G</div><div class="metric">≈37%</div><h3>germline依存</h3><p>言語モデルの見かけの予測力の約3分の1はgermline距離で説明された。</p></article>
+          <article class="card"><div class="icon">1</div><div class="metric">10³</div><h3>data points</h3><p>この規模ならone-hot＋MLPが10億parameter級モデルに匹敵した。</p></article>
+        </div>
+        <div class="callout"><strong>一言で:</strong> 「自然な抗体らしい」は「医薬品として扱いやすい」と同義ではない。モデル尤度を万能developability scoreとして使わず、物性ごとに実験データで校正するべきだ。</div>
+      </section>
+
+      <section id="problem">
+        <div class="section-label">02 · Why it matters</div><h2>親和性の先にある、7つの失敗モード</h2>
+        <p class="lead">候補が抗原へ結合しても、低発現、凝集、短い半減期、免疫原性があれば治療抗体にはならない。既存benchmarkは一般タンパク質か結合親和性へ偏り、multi-propertyの共通試験台がなかった。</p>
+        <div class="grid">
+          <div class="card"><h3>従来の評価</h3><p><span class="pill">配列回復率</span><span class="pill">構造妥当性</span><span class="pill">LM尤度</span><span class="pill">計算binding score</span></p><p class="muted">高速だが、製造・保存・体内挙動の実験的な成功を直接保証しない。</p></div>
+          <div class="card"><h3>FLAb2の問い</h3><p>同じ抗体群で実験assay値とmodel scoreを照合し、どの物性・どの条件で予測が成立するかをdataset単位で検証する。</p></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>領域</th><th>代表assay / label</th><th>望ましい方向</th><th>必要なcontext</th></tr></thead><tbody>
+          <tr><td>熱安定性</td><td>DSC / Tm</td><td>高い</td><td>配列・fold・format</td></tr><tr><td>発現</td><td>ELISA / yield</td><td>高い</td><td>host cell・construct</td></tr><tr><td>凝集</td><td>AC-SINS, SEC</td><td>低い</td><td>surface・溶液条件</td></tr><tr><td>結合</td><td>SPR/BLI / Kd</td><td>Kdが低い</td><td>抗原・epitope</td></tr><tr><td>薬物動態</td><td>clearance</td><td>遅い</td><td>個体・Fc・投与条件</td></tr><tr><td>Polyreactivity</td><td>CIC retention等</td><td>低い</td><td>非特異的相手</td></tr><tr><td>免疫原性</td><td>ADA%</td><td>低い</td><td>患者免疫系</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="method">
+        <div class="section-label">03 · Method</div><h2>同じデータを2つの問いで採点する</h2>
+        <div class="flow" aria-label="共通処理フロー">
+          <div class="node"><b>入力</b>重鎖配列＋軽鎖配列（VHHは重鎖のみ）<br>＋datasetごとの実験fitness</div><div class="arrow">→</div><div class="node"><b>モデル</b>sequence LM / structure-informed / inverse folding / structure predictor / physics baseline</div><div class="arrow">→</div><div class="node"><b>評価</b>Spearman ρ<br>Precision@5/10/20%<br>partial correlation</div>
+        </div>
+        <div class="flow split">
+          <article class="node branch gold"><b>A · Zero-shot</b><p>対象assayで追加学習せず、重鎖・軽鎖の平均perplexityや構造・物理scoreを実験値と相関。</p><p><strong>問うこと:</strong> 事前学習だけでdevelopabilityが内在化したか。</p></article>
+          <article class="node branch"><b>B · Few-shot</b><p>各鎖embeddingを連結・poolingし、2層MLPで実験fitnessを回帰。</p><p><strong>問うこと:</strong> 表現に少量ラベルから読み出せる信号があるか。</p></article>
+        </div>
+        <div class="callout positive"><strong>査読後最終版の評価条件:</strong> few-shotは80/10/10分割、3 random seeds平均、同一配列のtrain/test重複を排除、test set最小10件。zero-shotはn&lt;5 datasetを除外。どのモデルにも抗原情報は与えない。</div>
+        <p class="muted">原論文Figure 4を参考にした独自の要約図。原図の転載ではない。</p>
+      </section>
+
+      <section id="data">
+        <div class="section-label">04 · Dataset &amp; evaluation</div><h2>大きい。しかし「大きくて多様」ではない</h2>
+        <div class="grid">
+          <div class="card"><div class="metric">32</div><h3>source studies</h3><p>論文、competition、collaborator由来。結合だけで22研究、他領域は各8研究以下。</p></div>
+          <div class="card"><div class="metric">240</div><h3>paper datasets</h3><p>査読後論文の解析単位。現在のliving repoは241 datasetsで、再現時はv1.0.0固定が必要。</p></div>
+        </div>
+        <div class="spectrum">
+          <div class="low"><b>&lt;200・多様</b><p>複数clonotypeを含めやすいが、統計的powerが小さい。</p></div><div class="mid"><b>&lt;200・近縁</b><p>小campaign。局所landscapeは見えるが外挿評価には弱い。</p></div><div class="high"><b>&gt;1,000・近縁</b><p>DMS等の大量変異体。件数は多いが抗原・clonotypeが狭い。</p></div>
+        </div>
+        <div class="callout warning"><strong>空白領域:</strong> 「&gt;1,000配列かつ多様」なdatasetは収録されていない。400万という総数を、独立な400万抗体や7物性均等のcoverageと読んではいけない。</div>
+        <h3>評価設計の監査</h3>
+        <div class="table-wrap"><table><thead><tr><th>項目</th><th>強み</th><th>残る限界</th></tr></thead><tbody><tr><td>dataset単位のρ</td><td>assay単位・分布差に頑健</td><td>絶対誤差やcalibrationは分からない</td></tr><tr><td>重複除外</td><td>同一配列の直接リークを防ぐ</td><td>cluster/germline/抗原単位の外挿分割ではない</td></tr><tr><td>5-model cutoff</td><td>不安定なdatasetを主比較から外す</td><td>「予測しやすいdataset」への選択bias</td></tr><tr><td>p&lt;0.05 counts</td><td>有意なmodel–dataset関係を数える</td><td>多重比較補正なし</td></tr><tr><td>Precision@k</td><td>実screeningの上位候補選抜に近い</td><td>dataset内相対順位でcampaign外汎化は未検証</td></tr></tbody></table></div>
+      </section>
+
+      <section id="results">
+        <div class="section-label">05 · Results</div><h2>Zero-shotは弱く、単純baselineが勝つ物性もある</h2>
+        <div class="bar-chart" role="img" aria-label="物性別zero-shot最良Spearman相関">
+          <h3>物性別 zero-shot top ρ <span class="muted">高いほど良い</span></h3>
+          <div class="bar-row"><span class="bar-label">薬物動態 · Charge</span><div class="track"><div class="fill gold" style="width:59%"></div></div><span class="bar-value">0.59</span></div>
+          <div class="bar-row"><span class="bar-label">熱安定性 · Chai-1</span><div class="track"><div class="fill" style="width:45%"></div></div><span class="bar-value">0.45</span></div>
+          <div class="bar-row"><span class="bar-label">発現 · ESM2 150M</span><div class="track"><div class="fill" style="width:44%"></div></div><span class="bar-value">0.44</span></div>
+          <div class="bar-row"><span class="bar-label">免疫原性 · ProGen2</span><div class="track"><div class="fill" style="width:34%"></div></div><span class="bar-value">0.34</span></div>
+          <div class="bar-row"><span class="bar-label">凝集 · Charge</span><div class="track"><div class="fill gold" style="width:29%"></div></div><span class="bar-value">0.29</span></div>
+          <div class="bar-row"><span class="bar-label">Polyreactivity · Charge</span><div class="track"><div class="fill gold" style="width:18%"></div></div><span class="bar-value">0.18</span></div>
+          <div class="bar-row"><span class="bar-label">全体 · IgFold</span><div class="track"><div class="fill red" style="width:12%"></div></div><span class="bar-value">0.12</span></div>
+          <p class="muted">原論文Figure 6 / Table S5の報告値から独自に再構成。金色はBioPython charge at pH 7.4。</p>
+        </div>
+        <div class="grid" style="margin-top:16px">
+          <div class="card"><h3>有意相関の最多でも39%</h3><div class="metric">94 / 240</div><p>ISM 650M。モデル平均の有意率は免疫原性51%から薬物動態14%まで大きく違う。</p></div>
+          <div class="card"><h3>上位5%濃縮はほぼchance</h3><div class="metric">0.06</div><p>zero-shot Precision@5%の全モデル平均。どのモデルも6物性平均0.12を超えない。</p></div>
+        </div>
+        <h3>実験ラベルを入れると景色が変わる</h3>
+        <div class="compare">
+          <div class="panel"><span class="muted">Zero-shot best overall</span><div class="bigline">ρ 0.12</div><strong>IgFold</strong><p>自然さ・構造尤度をdevelopabilityのproxyとして直接使う。</p></div>
+          <div class="panel good"><span class="muted">Few-shot best overall</span><div class="bigline">ρ 0.56</div><strong>ESM2 3B / ISM 3B</strong><p>実験値でMLPを学習。Precision@kもzero-shot比で約2倍。</p></div>
+        </div>
+        <div class="callout"><strong>Scale則は見えない:</strong> 1,000件級のラベルがあるとone-hot＋MLPがmillion/billion parameter表現と同等。著者は&lt;300件なら大規模embedding、&gt;1,000件ならone-hotも有力と推奨する。</div>
+      </section>
+
+      <section id="figures">
+        <div class="section-label">06 · Figures decoded</div><h2>3枚で読む論文の論理</h2>
+        <div class="grid">
+          <article class="card"><h3>Figure 4 · 公平な配管</h3><p>zero-shotとfew-shotを同じdataset単位で評価する設計図。重要なのは、結合datasetでも抗原を入力しない点と、few-shotがrandom splitである点。</p><p class="muted">役割: 何を測り、何を測っていないかを固定する。</p></article>
+          <article class="card"><h3>Figure 6 · 万能model不在</h3><p>物性別topがChai-1、ESM2、電荷、ProGen2へ分散。ある物性の成功は別物性へ移らず、Chai-1は熱安定性0.45でも凝集−0.17。</p><p class="muted">役割: 単一developability scoreを否定する。</p></article>
+          <article class="card"><h3>Figure 7 · shortcut監査</h3><p>germline distanceを制御するとAI modelの相関が縮む。査読後要旨では見かけの予測力の約37%を説明。</p><p class="muted">役割: 「物理を理解した」という解釈を検証する。</p></article>
+          <article class="card"><h3>Figure 9 · 大きさよりdata</h3><p>few-shot性能はparameter数と単調に増えず、one-hotが巨大modelと並ぶ。事前学習の価値は低data域で大きい。</p><p class="muted">役割: 実験予算とmodel計算量の配分を変える。</p></article>
+        </div>
+        <p class="muted">Figure 1–9とMethods S1の本文参照を確認。論文はCC BY 4.0だが、本ノートでは原図を転載せず、概念と報告値から独自に再構成した。</p>
+      </section>
+
+      <section id="meaning">
+        <div class="section-label">07 · Translation</div><h2>抗体設計pipelineをどう変えるか</h2>
+        <div class="flow">
+          <div class="node"><b>生成</b>抗原条件付き設計<br>diversity確保</div><div class="arrow">→</div><div class="node"><b>物性別screen</b>熱安定性・凝集・発現・免疫原性を別々に校正</div><div class="arrow">→</div><div class="node"><b>実験loop</b>少量assayでcampaign-specific回帰器を更新</div>
+        </div>
+        <ul>
+          <li>PLM perplexityはhuman-likeness指標としては有用でも、すべてのdevelopabilityの代理にはしない。</li>
+          <li>単純なcharge、one-hot、germline distanceを必ずbaselineに置き、foundation modelの増分価値を測る。</li>
+          <li>結合には抗原・epitope、発現にはhost、PKにはFc・個体など、物性に必要なcontextをモデルへ与える。</li>
+          <li>leaderboard平均より、候補上位を濃縮できるPrecision@kと新規clonotype/抗原への外挿を重視する。</li>
+        </ul>
+      </section>
+
+      <section id="limits">
+        <div class="section-label">08 · Limits</div><h2>数字の大きさに隠れる5つの注意</h2>
+        <div class="grid">
+          <div class="card"><h3>1 · Binding偏重</h3><p>400万超の大半が結合で、さらに少数抗原へ集中。7物性の均等coverageではない。</p></div>
+          <div class="card"><h3>2 · Random split</h3><p>同一配列は除くが、近縁変異体・同一campaignは跨り得る。新規抗原やclonotypeへの外挿ではない。</p></div>
+          <div class="card"><h3>3 · 小標本と多重比較</h3><p>2–20配列のdatasetもあり、p値は多重比較補正なし。cutoff変更でzero-shot首位が入れ替わる。</p></div>
+          <div class="card"><h3>4 · Context欠落</h3><p>抗原情報なしでbindingを評価。抗原条件付きoracleの能力を直接否定する結果ではない。</p></div>
+          <div class="card"><h3>5 · Assay / batch差</h3><p>同一抗体でもformat・DSF/nanoDSF差でTmが7.6–13°Cずれる例。性能上限の推定が難しい。</p></div>
+          <div class="card"><h3>6 · Living benchmark</h3><p>論文240 datasetsと現README 241 datasetsが異なる。再現時はrelease v1.0.0を固定する。</p></div>
+        </div>
+        <div class="callout warning"><strong>利益相反:</strong> Jeffrey J. GrayはIgLM・IgFoldの発明者で、Rosetta関連の知財・ライセンス関係を開示している。結果はそれでも自モデル優位を主張せず、むしろ全体の限界を示している。</div>
+      </section>
+
+      <section id="code">
+        <div class="section-label">09 · Reproducibility</div><h2>Code / License / Weights</h2>
+        <div class="table-wrap"><table><tbody><tr><th>公式実装</th><td><a href="https://github.com/Graylab/FLAb">Graylab/FLAb</a> · <a href="https://github.com/Graylab/FLAb/releases/tag/v1.0.0">release v1.0.0</a></td></tr><tr><th>Data archive</th><td><a href="https://doi.org/10.5281/zenodo.21580361">Zenodo 10.5281/zenodo.21580361</a></td></tr><tr><th>収録物</th><td>CSV、zero/few-shot scripts、事前計算score、環境定義。current READMEは241 datasets。</td></tr><tr><th>Repo license</th><td>単一のcode licenseは未記載。root LICENSEはdataset別licenseを参照するだけ。</td></tr><tr><th>Data license</th><td>CC BY / BY-NC / BY-NC-ND 4.0、MIT、Clear BSD等が混在。ファイル単位で確認。</td></tr><tr><th>Hugging Face</th><td>公式FLAb2 Hubは見つからず。再配布不可の解析対象<a href="https://huggingface.co/datasets/ginkgo-datapoints/GDPa1">GDPa1</a>は提供元から別取得。</td></tr><tr><th>固有weights</th><td>該当なし。benchmark対象modelのweightsは各上流projectから取得。</td></tr></tbody></table></div>
+        <div class="callout"><strong>再現の入口:</strong> まず`data/README.md`でdatasetのfitness方向とlicenseを確認し、ESM2 150MかBioPython chargeのscriptを1 datasetで動かす。全30 variantの一括再現はモデルごとの環境・weights・GPUが必要。</div>
+      </section>
+
+      <section id="knowledge">
+        <div class="section-label">10 · Primer</div><h2>読む前に知っておく7語</h2>
+        <div class="grid"><div class="card"><h3>Developability</h3><p>製造、保存、投与、安全性まで含む抗体の薬らしさ。</p></div><div class="card"><h3>Perplexity</h3><p>言語モデルから見た配列のありそう度。目的物性の因果scoreとは限らない。</p></div><div class="card"><h3>Zero / few-shot</h3><p>対象labelなしの直接採点と、少量labelで下流回帰器を学ぶ設定。</p></div><div class="card"><h3>Spearman ρ</h3><p>絶対値ではなく順位の単調一致を見る相関。</p></div><div class="card"><h3>Partial correlation</h3><p>第三変数の影響を除いた残余相関。ここではgermline距離を制御。</p></div><div class="card"><h3>Germline distance</h3><p>推定生殖細胞系列からの変異距離。human-likeness shortcutになり得る。</p></div><div class="card"><h3>Precision@k</h3><p>上位k%に選んだ候補の真のhit率。screening実務に近い。</p></div></div>
+      </section>
+
+      <section id="next">
+        <div class="section-label">11 · Action</div><h2>次に試すこと</h2>
+        <ol><li>release v1.0.0の事前計算結果で、手元の候補選抜に近いassayだけを選ぶ。</li><li>PLM score、charge、one-hot、germline distanceを同一splitで比較する。</li><li>random splitに加え、clonotype cluster / antigen holdout splitを作る。</li><li>ρだけでなくPrecision@5%とuncertainty calibrationを報告する。</li><li>関連して初代FLAb、AbBiBench、ProteinGym、GDPa1、PROPHET-Abを読む。</li></ol>
+        <p><a href="20261214_FLAb2%20Benchmarking%20reveals%20that%20protein%20AI%20models%20cannot%20yet%20consistently%20predict%20developability%20properties.md">Markdown精読ノートを開く →</a></p>
+      </section>
+
+      <section id="sources">
+        <div class="section-label">12 · Sources</div><h2>検索ログと出典</h2>
+        <ul class="sources">
+          <li><a href="https://doi.org/10.1016/j.patter.2026.101713">Patterns最終版 DOI</a> · 2026-11-02 online / 2026-11-13 eCollection</li>
+          <li><a href="https://pubmed.ncbi.nlm.nih.gov/43101183/">PubMed PMID 43101183</a> · 書誌、要旨、利益相反</li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13810281/">PMC最終版</a> · 本文、Figure 1–9、Methods S1、CC BY 4.0</li>
+          <li><a href="https://github.com/Graylab/FLAb">公式GitHub</a> · README、data、models、事前計算score</li>
+          <li><a href="https://github.com/Graylab/FLAb/blob/main/LICENSE">root LICENSE</a> / <a href="https://github.com/Graylab/FLAb/blob/main/data/README.md">dataset別license</a></li>
+          <li><a href="https://zenodo.org/records/21580361">Zenodo record 21580361</a> · archive</li>
+          <li><a href="https://rosettacommons.org/2026/12/09/benchmarking-antibody-ml-models-how-flab2-evaluates-developability-predictions/">Rosetta Commons解説</a> · 2026-12-09</li>
+        </ul>
+        <div class="foot">検索: PubMed / PMC / bioRxiv / arXiv / GitHub / Hugging Face / Zenodo。候補: FLAb2, antigen-specific PLM, SprintX, OFAntibody, SANDAN, MIMOSA。前回が生成モデルGABIFだったため、今回は評価基盤としてFLAb2を選定。原図は転載せず、すべて独自の再構成図・表・chartで表現した。</div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
