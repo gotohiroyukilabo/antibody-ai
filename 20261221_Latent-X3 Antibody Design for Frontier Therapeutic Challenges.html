@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Latent-X3の日本語ビジュアル精読ノート。24標的benchmark、膜タンパク質機能、KRAS pMHC TCE、bispecific、実験構造と再現性限界を整理。">
+  <title>Latent-X3 | AI×抗体 論文ビジュアルノート</title>
+  <style>
+    :root{--ink:#182638;--muted:#5f6d7c;--paper:#f4f7f9;--card:#fff;--line:#d9e2e8;--blue:#235789;--cyan:#3b8ea5;--red:#d1495b;--gold:#d89b2b;--green:#2f7d6d;--purple:#6656a8;--soft-blue:#eaf3f8;--soft-red:#fff0f1;--soft-gold:#fff7e7;--soft-green:#eaf6f2;--shadow:0 12px 30px rgba(24,38,56,.08)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif;line-height:1.75;font-size:16px}a{color:var(--blue);text-underline-offset:3px}img{display:block;max-width:100%;height:auto}h1,h2,h3{line-height:1.25;margin-top:0}h1{font-size:clamp(2rem,4.4vw,4.4rem);letter-spacing:-.035em;max-width:1100px}h2{font-size:clamp(1.55rem,2.6vw,2.35rem);letter-spacing:-.02em;margin-bottom:1rem}h3{font-size:1.05rem;margin-bottom:.55rem}p{margin:.55rem 0 1rem}.shell{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1480px;margin:auto}.toc{position:sticky;top:0;height:100vh;padding:32px 22px;border-right:1px solid var(--line);background:rgba(244,247,249,.94);overflow:auto}.toc strong{display:block;margin-bottom:16px}.toc a{display:block;color:#415063;text-decoration:none;padding:7px 10px;border-left:2px solid transparent;font-size:.88rem}.toc a:hover{border-color:var(--cyan);background:var(--soft-blue)}.content{min-width:0}.hero{min-height:88vh;padding:70px clamp(28px,6vw,90px);display:flex;align-items:center;background:radial-gradient(circle at 90% 10%,rgba(59,142,165,.2),transparent 34%),radial-gradient(circle at 15% 85%,rgba(102,86,168,.16),transparent 28%),linear-gradient(145deg,#102235,#1e405f 67%,#235789);color:#fff}.hero-inner{max-width:1180px}.eyebrow,.section-label{text-transform:uppercase;letter-spacing:.16em;font-size:.74rem;font-weight:800}.hero .eyebrow{color:#91d2dc}.hero .summary{font-size:clamp(1.05rem,1.7vw,1.35rem);max-width:900px;color:#e9f4f8}.badges{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0}.badge{display:inline-flex;align-items:center;padding:7px 11px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.08);font-size:.84rem}.hero-link{display:inline-block;color:#fff;font-weight:750;border-bottom:2px solid #91d2dc;text-decoration:none;padding-bottom:4px}main{padding:0 clamp(28px,6vw,90px) 90px}section{padding:70px 0;border-bottom:1px solid var(--line);scroll-margin-top:20px}.section-label{color:var(--cyan);margin-bottom:8px}.lead{font-size:1.1rem;color:#34465a;max-width:1000px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow);min-width:0}.card p:last-child{margin-bottom:0}.metric{font-size:2.25rem;font-weight:850;letter-spacing:-.04em;color:var(--blue);line-height:1}.metric.red{color:var(--red)}.metric.green{color:var(--green)}.muted{color:var(--muted);font-size:.9rem}.callout{margin:18px 0;padding:18px 20px;border-left:5px solid var(--cyan);background:var(--soft-blue);border-radius:0 12px 12px 0}.callout.warning{border-color:var(--gold);background:var(--soft-gold)}.callout.danger{border-color:var(--red);background:var(--soft-red)}.callout.good{border-color:var(--green);background:var(--soft-green)}.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:stretch;margin:24px 0}.node{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}.node b{display:block;color:var(--blue);margin-bottom:6px}.arrow{display:grid;place-items:center;color:var(--cyan);font-size:1.8rem;font-weight:800}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}.table-wrap table{border-collapse:collapse;width:100%;min-width:720px}.table-wrap th,.table-wrap td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}.table-wrap th{background:#edf3f6;font-size:.86rem}.table-wrap tr:last-child td{border-bottom:0}.bars{background:#fff;border:1px solid var(--line);padding:22px;border-radius:16px}.bar{display:grid;grid-template-columns:210px minmax(130px,1fr) 72px;gap:10px;align-items:center;margin:12px 0}.track{height:24px;background:#e7edf1;border-radius:6px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:6px}.fill.red{background:linear-gradient(90deg,#9d2938,var(--red))}.fill.purple{background:linear-gradient(90deg,#4c3f86,var(--purple))}.figure{margin:26px 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}.figure img{width:100%;border-radius:10px;background:#fff}.figure figcaption{padding:14px 4px 2px;color:#3c4b5c}.caption-meta{font-size:.82rem;color:var(--muted)}.compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.compare .card{border-top:5px solid var(--cyan)}.compare .card:nth-child(2){border-top-color:var(--purple)}.compare .card:nth-child(3){border-top-color:var(--red)}.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#edf3f6;margin:2px;font-size:.8rem}.sources li{margin-bottom:.5rem}.footer-note{font-size:.84rem;color:var(--muted);padding-top:18px}
+    @media(max-width:1050px){.shell{grid-template-columns:1fr}.toc{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:12px}.toc strong{display:none}.toc a{white-space:nowrap;border-left:0;border-bottom:2px solid transparent}.toc a:hover{border-bottom-color:var(--cyan)}.hero{min-height:auto;padding-top:64px;padding-bottom:64px}.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:720px){body{font-size:15px}.grid,.grid.three,.grid.four,.compare{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg);height:28px}.bar{grid-template-columns:1fr 58px}.bar .label{grid-column:1/-1}.hero{padding-left:22px;padding-right:22px}main{padding-left:20px;padding-right:20px}section{padding:52px 0}.card{padding:17px}.figure{padding:10px}.table-wrap{margin-right:0}.toc{font-size:.8rem}}
+    @media print{body{background:#fff;font-size:10pt}.shell{display:block;max-width:none}.toc{display:none}.hero{min-height:auto;background:#16344d!important;color:#fff!important;padding:28pt 32pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hero h1{font-size:28pt}.hero .summary{font-size:12pt}main{padding:0 28pt}section{padding:24pt 0}.card,.figure,.bars,.callout,.node,.table-wrap{box-shadow:none;break-inside:avoid}.grid,.compare{gap:8pt}#figures{break-before:page}.figure img{max-height:480pt;object-fit:contain}.table-wrap{overflow:visible}.table-wrap table{min-width:0;font-size:8.5pt}a{color:inherit;text-decoration:none}h2,h3,.section-label{break-after:avoid}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="toc" aria-label="目次">
+      <strong>Latent-X3 · Contents</strong>
+      <a href="#takeaways">要点</a><a href="#problem">問題設定</a><a href="#method">手法</a><a href="#evaluation">評価設計</a><a href="#results">主要結果</a><a href="#figures">Figure</a><a href="#meaning">創薬への意味</a><a href="#limits">限界</a><a href="#code">Code / License</a><a href="#primer">前提知識</a><a href="#next">次に試すこと</a><a href="#sources">出典</a>
+    </nav>
+    <div class="content">
+      <header class="hero">
+        <div class="hero-inner">
+          <div class="eyebrow">AI × Antibody · Visual paper note · 2026-12-21</div>
+          <h1>Latent-X3: Antibody Design for Frontier Therapeutic Challenges</h1>
+          <p class="summary">24標的での結合だけでなく、GPCR/ion channel機能、KRAS変異選択的T-cell killing、bispecific、原子精度の実験構造へ進んだzero-shot抗体設計。ただしmodel内部とdesign dataは非公開で、capabilityと再現性の差を読み分ける必要がある。</p>
+          <div class="badges"><span class="badge">2026 · arXiv v1</span><span class="badge">新着 / モデル起点</span><span class="badge">High priority</span><span class="badge">CC BY-NC-SA 4.0</span><span class="badge">査読前</span></div>
+          <a class="hero-link" href="https://arxiv.org/abs/2612.28900">arXiv / DOIを開く →</a>
+        </div>
+      </header>
+      <main>
+        <section id="takeaways">
+          <div class="section-label">01 · Executive summary</div><h2>この論文の要点</h2>
+          <div class="grid four">
+            <article class="card"><div class="metric">24 / 24</div><h3>標的レベルhit</h3><p>全標的でKD &lt; 1 µM。21/24で100 nM未満、best KD中央値は5.21 nM。</p></article>
+            <article class="card"><div class="metric red">2.38 pM</div><h3>KRAS G12V TCE</h3><p>LL_pmhc_U4のcell-killing EC50。WT peptide-loaded cellをspare。</p></article>
+            <article class="card"><div class="metric green">40 / 52</div><h3>Bispecific</h3><p>3形式で両標的のaffinity fit。37/40は両方の抗原添加順で同時結合。</p></article>
+            <article class="card"><div class="metric">0.9–1.3 Å</div><h3>構造一致</h3><p>3複合体のCα RMSD。DockQ 0.80–0.88で設計orientationを確認。</p></article>
+          </div>
+          <div class="callout danger"><strong>最重要の読み方:</strong> 実験validationは広く深い。しかしmodel architecture、training data、ranking、配列、code、weightsは非公開で、24標的panelもblind/preregistered benchmarkではない。「強いcapability evidence」と「再現可能なmodel evidence」を分ける。</div>
+        </section>
+
+        <section id="problem">
+          <div class="section-label">02 · Why it matters</div><h2>「結合する」から「治療の仕事をする」へ</h2>
+          <p class="lead">従来のde novo binder報告はSPR hitで終わりやすい。Latent-X3は、実際の抗体programが直面する機能、選択性、format transfer、設計orientationを一つの実験系列へつないだ。</p>
+          <div class="grid three">
+            <article class="card"><h3>膜標的の機能</h3><p>GPCRは正しいconformationを安定化し、ion channelはpore/gatingへ作用する必要がある。bindingだけではagonist/antagonist/inhibitorを区別できない。</p></article>
+            <article class="card"><h3>1残基のselectivity</h3><p>KRAS G12V pMHCとWTはG→Vの1残基差。TCEでは微小なoff-target bindingも正常cell toxicityへつながり得る。</p></article>
+            <article class="card"><h3>Formatの現実</h3><p>bispecific化はsteric clash、arm interference、凝集を生む。monoclonalでのbindingを保ったまま両標的を同時に掴めるかが必要。</p></article>
+          </div>
+          <div class="callout"><strong>系譜:</strong> Latent-X1はmini-binder/macrocycle、X2はdrug-like antibody、X3は機能・1残基識別・advanced formatへ対象を拡張する。</div>
+        </section>
+
+        <section id="method">
+          <div class="section-label">03 · Method</div><h2>わかるpipeline、わからないmodel内部</h2>
+          <div class="flow" aria-label="Latent-X3の設計と検証フロー">
+            <div class="node"><b>1 · Specification</b>標的配列/構造<br>epitope / hotspot<br>VHH or Fv<br>機能・避けるhomologue</div><div class="arrow">→</div>
+            <div class="node"><b>2 · Latent-X3</b>配列＋複合体modelを生成<br>計算filter / ranking<br><span class="muted">内部は非開示</span></div><div class="arrow">→</div>
+            <div class="node"><b>3 · Direct test</b>CHO発現<br>SPR/BLI → cell function<br>SEC/PAIA → X-ray/cryo-EM</div>
+          </div>
+          <div class="grid">
+            <article class="card"><h3>論文から確認できること</h3><ul><li>VHHとVH/VL設計を出力</li><li>設計complexとepitope/orientationを提示</li><li>targetごとの実験dataで反復最適化しないzero-shot</li><li>DLL3/LRRC15は予測target structureから設計</li></ul></article>
+            <article class="card"><h3>未開示の核心</h3><ul><li>network architecture / parameters</li><li>training data / cutoff / similarity audit</li><li>loss / conditioning / sampling</li><li>生成数、filter、ranking、failure handling</li><li>design sequences / raw scores</li></ul></article>
+          </div>
+          <div class="callout warning"><strong>Zero-shotの範囲:</strong> 対象標的の実験結果でaffinity maturationしない、という意味。学習data内の類似target/interfaceや、計算選抜への人手介入がないことまでは保証しない。</div>
+        </section>
+
+        <section id="evaluation">
+          <div class="section-label">04 · Dataset &amp; evaluation</div><h2>6本のprospective experimentで能力を囲い込む</h2>
+          <div class="table-wrap"><table><thead><tr><th>評価</th><th>規模</th><th>主要readout</th><th>重要な設計</th></tr></thead><tbody>
+            <tr><td>24標的benchmark</td><td>target×VHH/IgG各96-well plate</td><td>5-point SPR、KD、hit rate</td><td>4段階の構造precedent</td></tr>
+            <tr><td>膜protein</td><td>6標的、92–223 designs/target</td><td>cell binding、cAMP、patch clamp</td><td>µOR/CCR5/CXCR4/GLP-1R/Kv1.3/SGLT1</td></tr>
+            <tr><td>KRAS pMHC</td><td>36 Fab → 2+2 TCE</td><td>dextramer、cytotoxicity、activation</td><td>G12V vs WT、alanine scan</td></tr>
+            <tr><td>Bispecific</td><td>52 constructs</td><td>dual KD、sequential BLI、SEC、PAIA</td><td>KiH / ASB / IgG–scFv</td></tr>
+            <tr><td>Homologue specificity</td><td>7 targets、各format 48 designs</td><td>on/off-target SPR</td><td>human family membersを明示</td></tr>
+            <tr><td>Experimental structure</td><td>3 complexes</td><td>Cα RMSD、DockQ</td><td>X-ray 1、cryo-EM 2</td></tr>
+          </tbody></table></div>
+          <h3 style="margin-top:26px">24標的panelの難しさ</h3>
+          <div class="grid four">
+            <article class="card"><span class="pill">PDB precedent</span><h3>13 targets</h3><p>既知antibody complexを含むimmune receptor、surface antigen、GPCR、TNFα。</p></article>
+            <article class="card"><span class="pill">No Ab complex</span><h3>6 targets</h3><p>UBC9、14-3-3ε、SAE1、14-3-3β、SOMA、leptin。</p></article>
+            <article class="card"><span class="pill">No protein complex</span><h3>2 targets</h3><p>DLL3 26 nM、LRRC15 561 nM。予測structureから設計。</p></article>
+            <article class="card"><span class="pill">Novel epitope</span><h3>3 targets</h3><p>IL-19 5 nM、COL6A3 5 nM、LOXL2 22 nM。</p></article>
+          </div>
+        </section>
+
+        <section id="results">
+          <div class="section-label">05 · Results</div><h2>成果は広いが、強さは均一ではない</h2>
+          <div class="bars" role="img" aria-label="代表的な機能抗体と対照のpotency比較。低いほど良い">
+            <h3>Functional potency <span class="muted">濃度は低いほど良い。棒はlog尺度の視覚比較で、種類の異なるassay間を順位付けしない。</span></h3>
+            <div class="bar"><span class="label">GLP-1R antagonist W3</span><div class="track"><div class="fill" style="width:32%"></div></div><strong>4.7 nM</strong></div>
+            <div class="bar"><span class="label">3F52 reference</span><div class="track"><div class="fill purple" style="width:34%"></div></div><strong>5.9 nM</strong></div>
+            <div class="bar"><span class="label">µOR agonist R6</span><div class="track"><div class="fill" style="width:48%"></div></div><strong>18.9 nM</strong></div>
+            <div class="bar"><span class="label">DAMGO reference</span><div class="track"><div class="fill purple" style="width:35%"></div></div><strong>6.0 nM</strong></div>
+            <div class="bar"><span class="label">CCR5 antagonist H5</span><div class="track"><div class="fill red" style="width:65%"></div></div><strong>87.9 nM</strong></div>
+            <div class="bar"><span class="label">Kv1.3 inhibitor F7</span><div class="track"><div class="fill red" style="width:82%"></div></div><strong>270 nM</strong></div>
+          </div>
+          <div class="grid four" style="margin-top:16px">
+            <article class="card"><div class="metric">95%</div><h3>Homologue selective</h3><p>117/123 on-target bindersにtested homologueへのconfirmed bindingなし。</p></article>
+            <article class="card"><div class="metric">36 / 40</div><h3>SEC monomer</h3><p>dual-binding bispecificの90%がmonomer ≥90%。</p></article>
+            <article class="card"><div class="metric">37 / 40</div><h3>Low PAIA-OVA</h3><p>nonspecific-binding criterionを通過。</p></article>
+            <article class="card"><div class="metric">1.6–56%</div><h3>Binder-level hit</h3><p>targetごとの幅。24/24というtarget-level値だけでは見えない難易度差。</p></article>
+          </div>
+          <div class="compare" style="margin-top:18px">
+            <article class="card"><h3>強い主張</h3><p>GLP-1R antagonistはreference antibodyと同等。KRAS U4はlow-pM T-cell killing。3構造は原子精度で一致。</p></article>
+            <article class="card"><h3>中間的なhit</h3><p>µOR agonistはDAMGOの約4倍以内で最大応答約80%。bispecificはformatにより14/16、16/16、10/20。</p></article>
+            <article class="card"><h3>まだ弱いhit</h3><p>CCR5は最大阻害約30%。Kv1.3はdalazatideより約1,400倍弱い。LRRC15 best KDは561 nM。</p></article>
+          </div>
+        </section>
+
+        <section id="figures">
+          <div class="section-label">06 · Figures decoded</div><h2>原図3枚で読むevidence chain</h2>
+          <figure class="figure">
+            <img src="assets/20261221_Latent-X3/figure2_pmhc.jpg" alt="KRAS G12Vとwild-type pMHCを比較し、T-cell engagerのbinding、細胞傷害、alanine scanを示すFigure 2">
+            <figcaption><strong>Figure 2 · 1残基識別をcell killingへつなぐ。</strong> LL_pmhc_U4はG12V-loaded cellをEC50 2.38 pMで排除し、WTをspareする。G12V由来valineをalanineへ戻すとactivityが消えるため、変異残基への依存も機能で確認される。ただしpeptide-loaded HEK293Tで、endogenous tumour cellではない。<div class="caption-meta">出典: Latent Labs Team, arXiv:2612.28900v1, Figure 2 · CC BY-NC-SA 4.0 · 公式TeX sourceのPDF figureをJPEG変換</div></figcaption>
+          </figure>
+          <figure class="figure">
+            <img src="assets/20261221_Latent-X3/figure5_structures.jpg" alt="設計した14-3-3β VHH、TIGIT Fab、SOMA Fabと実験構造を重ねたFigure 5">
+            <figcaption><strong>Figure 5 · affinityでは見えないorientationを検証。</strong> 3複合体でCα RMSD 0.9–1.3 Å、DockQ 0.80–0.88。CDRH3も回収され、狙ったepitopeと接触geometryが実験で実現した。ただし座標accessionは本文で確認できず、第三者再解析は現時点で難しい。<div class="caption-meta">出典: Latent Labs Team, arXiv:2612.28900v1, Figure 5 · CC BY-NC-SA 4.0 · 公式TeX sourceのPDF figureをJPEG変換</div></figcaption>
+          </figure>
+          <figure class="figure">
+            <img src="assets/20261221_Latent-X3/figure6_benchmark.jpg" alt="24標的でのVHHとIgGのKD分布、best complex、構造precedentを示すFigure 6">
+            <figcaption><strong>Figure 6 · reliabilityを24標的へ広げる。</strong> 全標的でsub-µM、best KD中央値5.21 nM。黒枠はtarget best、asteriskはavidity影響の可能性を示す。LRRC15のような弱い標的も残るため、「24/24」とbinder-level hit rate 1.6–56%を一緒に読む。<div class="caption-meta">出典: Latent Labs Team, arXiv:2612.28900v1, Figure 6 · CC BY-NC-SA 4.0 · 公式TeX sourceのPDF figureをJPEG変換</div></figcaption>
+          </figure>
+        </section>
+
+        <section id="meaning">
+          <div class="section-label">07 · Translation</div><h2>抗体研究・創薬への意味</h2>
+          <div class="grid">
+            <article class="card"><h3>評価の単位が変わる</h3><p>binding hit率だけでなく、desired function、homologue selectivity、format transfer、developability screen、experimental structureを同じcampaignで追うことがfrontier modelの最低条件になる。</p></article>
+            <article class="card"><h3>細胞内targetへ届く</h3><p>pMHCを介せばKRASのようなintracellular driverを抗体formatで狙える。1残基差のfunctional discriminationは、surface protein以外のtarget spaceを広げる。</p></article>
+            <article class="card"><h3>Binding armをmodule化</h3><p>独立設計armをKiH、ASB、IgG–scFvへ移せれば、target combinationとvalencyを後から選べる。ただしIgG–scFv 10/20はformat optimizationの残存を示す。</p></article>
+            <article class="card"><h3>Open scienceの課題</h3><p>結果が強いほど、配列、raw curve、model card、training overlap、失敗campaignの公開が必要になる。closed platformでは独立benchmarkが特に重要。</p></article>
+          </div>
+        </section>
+
+        <section id="limits">
+          <div class="section-label">08 · Limits</div><h2>capability claimを狭く、正確に読む</h2>
+          <div class="grid three">
+            <article class="card"><h3>再現不能</h3><p>architecture、training data、loss、ranking、sequence、code、weights、raw dataがない。platform accessだけでは同じcampaignを再現できない。</p></article>
+            <article class="card"><h3>Benchmark bias</h3><p>24標的panelはblind/preregisteredでなく、標的選定と未報告failureが不明。100%は一般成功確率ではない。</p></article>
+            <article class="card"><h3>Baselineなし</h3><p>同一budgetでRFantibody、Germinal、Origin-1、display library等と直接比較していない。</p></article>
+            <article class="card"><h3>In vivoなし</h3><p>PK、toxicity、broad cross-reactivity、immunogenicity、animal efficacy、安全性は未評価。</p></article>
+            <article class="card"><h3>pMHCの境界</h3><p>peptide-loaded cellであり、endogenous processing・physiological density・tumour killingは未実証。bindingはn=1 experimentも含む。</p></article>
+            <article class="card"><h3>数値の条件</h3><p>一部KDはavidity依存のapparent value。primary screenはsingle replicateで、selected hitのみtriplicate確認。</p></article>
+          </div>
+          <div class="callout danger"><strong>利益相反:</strong> 全著者がLatent Labsのemployee、contractorまたはadvisor。独立したprospective validationと、失敗を含む完全なcampaign accountingが次に必要。</div>
+          <div class="callout warning"><strong>「human-ready」ではない:</strong> 著者自身も、毒性・免疫原性の直接制御は未達で、全結果はpreclinicalと明記する。drug starting pointとclinical candidateを区別する。</div>
+        </section>
+
+        <section id="code">
+          <div class="section-label">09 · Reproducibility</div><h2>Code / License / Weights</h2>
+          <div class="table-wrap"><table><tbody>
+            <tr><th>Paper</th><td><a href="https://arxiv.org/abs/2612.28900">arXiv:2612.28900</a> · TeX source / 40-page PDF / Supplementary S1–S15</td></tr>
+            <tr><th>Paper license</th><td><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td></tr>
+            <tr><th>Official code</th><td>見つからず。GitHub Search APIで`Latent-X3`を確認。</td></tr>
+            <tr><th>Weights / checkpoint</th><td>見つからず。Hugging Face model API、GitHub、paper/sourceを確認。</td></tr>
+            <tr><th>Data / sequences</th><td>見つからず。design sequence、raw screen、PDB/EMDB accessionは本文で未確認。</td></tr>
+            <tr><th>Access</th><td><a href="https://platform.latentlabs.com/">Latent Labs Platform</a>からapplication review付きで提供。</td></tr>
+            <tr><th>Platform terms</th><td><a href="https://docs.latentlabs.com/docs/user-license-agreement-1">EULA</a>。研究/内部業務、acknowledgement、非競合等の条件。利用者はoutputsを所有。</td></tr>
+            <tr><th>Artifact license</th><td>Latent-X3固有のdownloadable artifact licenseは該当なし。platform/model IPはLatent Labsに帰属。</td></tr>
+          </tbody></table></div>
+          <div class="callout"><strong>再現性の結論:</strong> 実験protocolは詳しいが、計算designはblack box。paper figureは検証できても、同じ入力から同じ候補を生成することはできない。</div>
+        </section>
+
+        <section id="primer">
+          <div class="section-label">10 · Primer</div><h2>読む前に知っておく8語</h2>
+          <div class="grid four">
+            <article class="card"><h3>Zero-shot</h3><p>対象campaignの実験loopなしで直接設計。training similarityとは別。</p></article><article class="card"><h3>KD</h3><p>低いほど強い。多価/oligomerではavidityで強く見える。</p></article><article class="card"><h3>EC50 / IC50</h3><p>半最大濃度。最大効果の大きさと分けて読む。</p></article><article class="card"><h3>pMHC</h3><p>細胞内protein由来peptideをMHCがsurfaceに提示した複合体。</p></article><article class="card"><h3>TCE</h3><p>target armとanti-CD3 armでT cellを標的cellへつなぐ。</p></article><article class="card"><h3>Bispecific</h3><p>2標的を認識。formatでvalencyとgeometryが変わる。</p></article><article class="card"><h3>DockQ</h3><p>interfaceとdocking poseの総合品質。1に近いほど良い。</p></article><article class="card"><h3>Avidity</h3><p>複数結合siteの総合効果。monovalent affinityと同義ではない。</p></article>
+          </div>
+        </section>
+
+        <section id="next">
+          <div class="section-label">11 · Action</div><h2>次に試すこと・読むこと</h2>
+          <ol><li>Latent-X3のsequence/raw data/structure accession公開を追跡し、noveltyとoff-targetを再解析する。</li><li>AIntibody型のblinded prospective benchmarkへ同一budgetで参加した結果を確認する。</li><li>Latent-X1/X2/Yを読み、X3で何がalgorithmically変わったかを切り分ける。</li><li>MIMOSA、OFAntibody、Germinal、Origin-1、RFantibodyを「入力条件・screen budget・wet-lab hit」で比較する。</li><li>pMHCはendogenous antigen expression、normal tissue peptide repertoire、multiple donorsへ評価を広げる。</li></ol>
+          <p><a href="20261221_Latent-X3%20Antibody%20Design%20for%20Frontier%20Therapeutic%20Challenges.md">Markdown精読ノートを開く →</a></p>
+        </section>
+
+        <section id="sources">
+          <div class="section-label">12 · Sources</div><h2>検索ログと出典</h2>
+          <ul class="sources">
+            <li><a href="https://arxiv.org/abs/2612.28900">arXiv abstract / DOI</a> · 2026-12-17 v1、書誌、license、PDF/source</li>
+            <li><a href="https://arxiv.org/html/2612.28900v1">arXiv experimental HTML</a> · Results、Methods、Supplementary Figure S1–S15、Table</li>
+            <li><a href="https://platform.latentlabs.com/">Latent Labs Platform</a> · model access入口</li>
+            <li><a href="https://docs.latentlabs.com/docs/user-license-agreement-1">Platform EULA</a> / <a href="https://docs.latentlabs.com/docs/prohibited-use-policy">Prohibited Use Policy</a></li>
+            <li>SciSpace検索: MIMOSA、OFAntibody、kitAb、Latent-Y、MMDesign等を候補比較。Latent-X3は公開直後でindex未収載。</li>
+            <li>GitHub Search API / Hugging Face models・datasets API: `Latent-X3`。公式code、weights、datasetは見つからず。</li>
+          </ul>
+          <div class="footer-note">検索日: 2026-12-21 JST。Figure 1–6、Supplementary Figure S1–S15、X-ray/cryo-EM statistics、commercial antigen tableを確認。採用したFigure 2/5/6は公式arXiv TeX sourceのPDFを表示用JPEGへ変換し、CC BY-NC-SA 4.0で出典を表示した。候補: Latent-X3、MIMOSA、OFAntibody、kitAb、Latent-Y、MMDesign、Can agents reliably design therapeutic antibodies?。前回FLAb2以後の新着性と、機能・selectivity・format・構造を横断する学習価値からLatent-X3を選定。</div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
